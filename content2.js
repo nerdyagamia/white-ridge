@@ -7,7 +7,7 @@ LEVELS.push(
   doc: MID + "Rosdep.html",
   story: [
     ["me", "", "A year later. Another mountain. From far away its summit looks like a broken crown, and there is a tent at its foot with a carpet inside."],
-    ["voss", "smile", "Sei! The boy who climbed White Ridge alone. Voss. I lead this expedition, and I would like to buy you."],
+    ["voss", "smile", "Sei! The man who climbed White Ridge alone. Voss. I lead this expedition, and I would like to buy you."],
     ["sei", "calm", "Buy?"],
     ["voss", "calm", "Hire. Same thing, better manners. You find the route, my sponsors get their flag on top, everyone gets paid."],
     ["sei", "calm", "Who else is coming?"],
@@ -507,7 +507,7 @@ LEVELS.push(
   doc: MID + "URDF/Using-URDF-with-Robot-State-Publisher-py.html",
   story: [
     ["me", "", "Three days later, at the col. Lamps are coming up the glacier. Two blinks. A pause. Two blinks."],
-    ["oda", "smile", "Your left foot still drags, boy. Give me the heavy one. I will take him down."],
+    ["oda", "smile", "Your left foot still drags, climber. Give me the heavy one. I will take him down."],
     ["hale", "calm", "She means me."],
     ["lux", "calm", "I sold the camera. Well, I left it. Same thing, better manners."],
     ["yuna", "smile", "The weather holds until noon. Voss's flag is still in his coat. But I do not think you want it."],

@@ -9,7 +9,7 @@ const LEVELS = [
   id: "env", alt: 1200, camp: "Base Camp", foe: "Self-Doubt", art: "mirror", topic: "Setting up the environment", gear: "Boots",
   doc: CLI + "Configuring-ROS2-Environment.html",
   story: [
-    ["me", "", "Before dawn. One tent, one lamp. The mountain takes up half the sky."],
+    ["me", "", "Before dawn. One tent, one lamp. Sei is twenty-four, and the mountain takes up half his sky."],
     ["sei", "calm", "They say nobody from my town has ever reached the top."],
     ["foe", "", "And you think you will? You have not finished one thing you started."],
     ["sei", "hurt", "...My own voice. Of course it would be you first."],
@@ -78,7 +78,7 @@ const LEVELS = [
   story: [
     ["me", "", "It starts to snow. He catches a flake. It is a piece of paper with a red number on it."],
     ["foe", "", "41 out of 100. Read it aloud. This is who you are."],
-    ["sei", "hurt", "I studied for that one. That is the worst part."],
+    ["sei", "hurt", "My last year at university. I studied for that one. That is the worst part."],
     ["me", "", "The papers keep falling. Under the red numbers there are small notes he never read."],
   ],
   choice: { q: "The paper is still in his hand.", opts: [
@@ -139,7 +139,7 @@ const LEVELS = [
     ["In a service definition, what does --- separate?", ["Two different services", "Request from response", "Comments from code"], 1, "Above: what you send. Below: what you get back."],
     ["You need laser scans ten times a second, forever. Service or topic?", ["Service", "Topic"], 1, "A constant stream belongs on a topic."],
   ],
-  end: [["foe", "", "He is not even looking at us. Boring."], ["oda", "smile", "Name's Oda. Left foot, boy. Remember the left foot."], ["sei", "calm", "I only had one question. It was not for them."]],
+  end: [["foe", "", "He is not even looking at us. Boring."], ["oda", "smile", "Name's Oda. Left foot, climber. Remember the left foot."], ["sei", "calm", "I only had one question. It was not for them."]],
   note: "Choose whose answer counts. Then ask them.",
 },
 {
@@ -286,21 +286,22 @@ const LEVELS = [
   id: "package", alt: 4900, camp: "Lantern House", foe: "Lust", art: "lantern", host: "mirelle", topic: "Creating a package", gear: "Compass",
   doc: LIB + "Creating-Your-First-ROS2-Package.html",
   story: [
-    ["me", "", "A house where no house should be. Red lanterns. A woman opens the door before he can knock."],
-    ["mirelle", "smile", "There you are. The one who never stops. I have watched your little lamp for three nights."],
+    ["me", "", "A house where no house should be. Red lanterns. A woman opens the door before he can knock, and takes her time looking at him."],
+    ["mirelle", "smile", "There you are. The man who never stops. I have watched your little lamp for three nights, and wondered about the hands that carry it."],
     ["sei", "calm", "Then you know I cannot stay."],
-    ["mirelle", "calm", "Cannot? Who forbids it? The mountain does not know your name, Sei. I do."],
+    ["mirelle", "calm", "Cannot? Who forbids it? The mountain does not know your name, Sei. I do. I like how it sounds."],
     ["sei", "hurt", "...It looks warm in there."],
-    ["mirelle", "smile", "It is. Soup, music, someone to talk to. You are so tired of being strong. Stay for dinner. And then, if you like, stay for the winter."],
+    ["mirelle", "smile", "Very. She has had you for years, that mountain, and has she ever once held you back? Come in. Let me be the reason you are out of breath."],
+    ["me", "", "She brushes the snow from his collar, slowly, and does not take her hand away."],
     ["me", "", "Behind her, along the hall, ice axes hang on hooks. Dozens of them. All of them are rusted."],
     ["foe", "", "You want to. Go on, say that you do not."],
     ["sei", "hurt", "I do want to."],
-    ["mirelle", "calm", "Then what is up there that is better than me?"],
+    ["mirelle", "smile", "Then stay tonight. The summit will be just as cold tomorrow. I will not."],
   ],
-  choice: { q: "Mirelle holds the door open. Behind him, the trail is filling with snow.", opts: [
-    ["Hate myself for liking her, and run.", false, "The shame weighs more than the pack. 'Running is also thinking about me,' she calls after him. She is right. He stops."],
-    ["Stay for dinner. The climb can wait.", false, "He looks at the rusted axes again. Every one of them belonged to somebody who said exactly that. He takes his foot off the step."],
-    ["'I would like to. But you want company, not me. And I am going up.'", true, "For the first time, she has no line ready. One after the other, the lanterns go out, and behind them she is just a person standing in a cold doorway."] ] },
+  choice: { q: "Her hand is still on his collar. Behind him, the trail is filling with snow.", opts: [
+    ["Hate myself for wanting her, and run.", false, "The shame weighs more than the pack. 'Running is also thinking about me,' she calls after him. She is right. He stops."],
+    ["One night. The climb can wait.", false, "He looks at the rusted axes again. Every one of them belonged to somebody who said exactly that. He takes his foot off the step."],
+    ["'I want to. But you would not know me, and I would not know you. I am going up.'", true, "For the first time, she has no line ready. One after the other, the lanterns go out, and behind them she is just a person standing in a cold doorway."] ] },
   learn: [
     ["A package says what it is", "A <b>package</b> is a box for your code that others can build and run. It says who made it, what it does and exactly what it depends on."],
     ["Create one", "Do it inside <code>src</code>. <code>ament_python</code> is for Python, <code>ament_cmake</code> for C++.", "ros2 pkg create --build-type ament_python --license Apache-2.0 --node-name my_node my_package"],
