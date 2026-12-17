@@ -23,10 +23,10 @@ const FOE3 = (() => {
     },
     race: (c) => {
       const climber = (m) => line(`M0 60 L${-20 * m} 102 L${-8 * m} 146 M0 60 L${24 * m} 92 L${18 * m} 128 M0 0 L${-26 * m} -30 L${-18 * m} -66 M0 0 L${26 * m} 22 L${34 * m} -10`, c, 17) + p("M-24 -10 Q0 -22 24 -10 L20 64 H-20Z", DARK, c, 2.5, 'stroke-opacity=".5"') + p("M-17 -2 h34 v44 h-34z", ROCK, c, 2.5) + `<circle cy="-34" r="19" fill="${DARK}" stroke="${c}" stroke-opacity=".5" stroke-width="2.500"/>`;
-      // a shadow: one flat shape, its long arm round the other climber's ankle
+      // a shadow: one flat shape, its long arm round the ankle of the climber above
       const shade = (x, arm, hand, o) => `<g opacity="${o}">${f(`M${x - 62} 530 Q${x - 66} 420 ${x - 46} 400 Q${x - 16} 392 ${x - 13} 382 Q${x - 34} 362 ${x - 28} 334 Q${x} 304 ${x + 28} 334 Q${x + 34} 362 ${x + 13} 382 Q${x + 16} 392 ${x + 46} 400 Q${x + 66} 420 ${x + 62} 530Z`, c)}${p(arm, "none", c, 22)}${p(hand, "none", c, 8)}</g>`;
       return p("M-8 530 V90 L60 50 L120 84 L200 40 L290 80 L350 46 L408 80 V530Z", ROCK, c, 3, 'stroke-opacity=".5"') + p("M60 50 L84 190 L40 300 M200 40 L188 200 L214 330 M350 46 L330 180 L372 300", "none", c, 2, 'opacity=".35"')
-        + shade(92, "M124 412 Q214 418 262 344", "M262 344 L258 318 M264 342 L272 314 M268 346 L288 322", ".34") + shade(308, "M276 412 Q190 432 138 338", "M138 338 L142 308 M134 336 L126 308 M130 342 L110 322", ".5")
+        + shade(92, "M136 416 Q172 376 140 328", "M140 328 L142 300 M136 328 L126 302 M144 330 L158 308", ".34") + shade(308, "M264 416 Q228 380 262 338", "M262 338 L258 310 M266 338 L276 312 M258 340 L244 318", ".5")
         + mv("y 11 2.4;rot 2 2.4 0 112 168", at(112, 168, 1, climber(1))) + mv("y 11 2.4 3.14;rot 2 2.4 2 290 182", at(290, 182, 1, climber(-1)));
     },
     knot: (c) => {
@@ -42,8 +42,8 @@ const FOE3 = (() => {
     blame: (c) => {
       const man = `${p("M-8 300 Q-10 150 -14 120 Q-70 92 -62 40 Q-86 34 -70 18 Q-74 -44 -18 -46 Q34 -42 28 14 Q24 52 14 74 Q74 96 78 300Z", DARK, c, 3, 'stroke-opacity=".5"')}${f("M-66 6 Q-52 -4 -38 8 Q-52 12 -66 6Z", c)}${p("M-62 38 Q-52 32 -42 38", "none", c, 3.500)}`;
       const arm = (d, tip) => line(d, c, 24) + p(tip, "none", c, 11) + p(tip, "none", DARK, 7);
-      return p("M0 478 Q200 440 400 478 V520 H0Z", "#0a0f17", c, 2, 'stroke-opacity=".4"') + at(128, 190, 1, man) + `<g transform="translate(272 190) scale(-1 1)">${man}</g>`
-        + mv("rot 3 1.9 0 150 306", arm("M150 306 Q196 282 226 224", "M226 222 L246 190")) + mv("rot 3 2.3 2 250 306", arm("M250 306 Q204 282 174 224", "M174 222 L154 190"))
+      return p("M0 478 Q200 440 400 478 V520 H0Z", "#0a0f17", c, 2, 'stroke-opacity=".4"') + at(326, 190, 1, man) + `<g transform="translate(74 190) scale(-1 1)">${man}</g>`
+        + mv("rot 2 1.9 0 84 300", arm("M84 304 Q134 306 196 284", "M198 283 L232 272")) + mv("rot 2 2.3 2 316 384", arm("M316 388 Q266 392 204 368", "M202 367 L168 356"))
         + p("M196 96 l-6 -26 M206 96 l8 -26 M200 62 v-18", "none", c, 5, 'opacity=".8"');
     },
     cave: (c) => p("M-8 530 V120 L70 60 L150 90 L230 30 L320 80 L408 50 V530Z", ROCK, c, 3, 'stroke-opacity=".5"') + p("M70 60 L54 180 L20 250 M230 30 L240 96 M320 80 L352 190 L386 260 M150 90 L130 126", "none", c, 2, 'opacity=".4"')
