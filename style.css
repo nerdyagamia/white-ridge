@@ -42,6 +42,10 @@ pre{font:14.5px/1.6 var(--mono);background:#090d14;border-left:3px solid var(--a
 .opts button.bad{opacity:.45;text-decoration:line-through;cursor:default}.opts button.good{border-color:var(--ok);background:rgba(143,199,164,.16)}
 .say{margin-top:14px;color:#dfe8ee}.say.ok{color:var(--ok)}.say.no{color:#f0a08e}
 
+.actor.r>div{position:absolute;right:0;bottom:0;height:100%;transition:opacity .5s,transform .5s}.actor.r{width:calc(var(--ah,60vh)*.77)}.ghostly.behind{opacity:.5;transform:translate(16%,-5%) scale(1.06)}
+.peaks{position:absolute;left:20px;top:78px;display:flex;gap:8px}.peaks button[aria-pressed=true]{background:var(--acc);color:#1b1305;font-weight:650}.peaks button:disabled{opacity:.55;cursor:default}
+.team{display:flex;gap:6px;margin-top:14px}.team figure{margin:0;flex:1;text-align:center;font-size:12.5px;filter:grayscale(1) brightness(.4)}.team figure.ok{filter:none}.team svg{width:100%;display:block}
+
 /* lessons, terminal */
 .page{min-height:100%;padding:92px 24px 40px;display:grid;place-items:center}.sheet{width:min(1080px,100%);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:34px 40px}
 .sheet h2{margin:0 0 4px;font-size:32px;letter-spacing:-.02em;line-height:1.15}.sheet h3{margin:0 0 6px;font-size:21px}.lead{color:var(--dim);margin:0 0 18px}
@@ -54,7 +58,7 @@ pre{font:14.5px/1.6 var(--mono);background:#090d14;border-left:3px solid var(--a
 .links{margin-top:18px;font-size:15px;color:var(--dim)}a{color:#9fcbe8}
 
 /* face-off */
-.duel{height:100%;padding:58px 0 0;position:relative;overflow:hidden}.duel .actor.r svg{transition:opacity .6s,transform .6s}
+.duel{height:100%;padding:58px 0 0;position:relative;overflow:hidden}.duel .ghostly svg{transition:opacity .6s,transform .6s}
 .duel .box{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);width:min(820px,94vw);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:22px 28px}.duel .box p{margin:0;font-size:20px;font-weight:600}
 .grip{position:absolute;top:78px;left:50%;transform:translateX(-50%);width:min(460px,80vw);text-align:center;font-weight:600}.grip i{display:block;height:8px;margin-top:8px;border-radius:4px;background:rgba(255,255,255,.14);overflow:hidden}.grip b{display:block;height:100%;background:var(--foe);transition:width .6s}
 .hit .actor.l{animation:shake .35s}@keyframes shake{25%{transform:translateX(-10px)}60%{transform:translateX(8px)}}
