@@ -77,7 +77,7 @@ function foeArt(kind, c) {
     storm: `<g fill="none" stroke="${c}" stroke-linecap="round">${[150, 118, 88, 60, 34].map((r, i) => `<path d="M${200 - r} 250 A${r} ${r * 1.2} 0 1 1 ${200 + r * .7} ${250 + r * .85}" stroke-width="${14 - i * 2}" opacity="${.18 + i * .13}" transform="rotate(${i * 47} 200 250)"/>`).join("")}</g>${eyes(200, 246, 22, 66)}<g stroke="#e6edf2" stroke-width="4" stroke-linecap="round" opacity=".6"><path d="M10 120 h70 M300 90 h90 M20 430 h110 M270 450 h110 M0 280 h40 M350 300 h50"/></g>`,
   };
   if (kind === "self") return hero("firm").replace("<svg ", '<svg class="shade" ').replace(/id="(\w+)"/g, 'id="z$1"').replace(/url\(#(\w+)\)/g, "url(#z$1)");
-  return `<svg viewBox="0 0 400 520" aria-hidden="true">${A[kind]}</svg>`;
+  return `<svg viewBox="0 0 400 520" aria-hidden="true">${A[kind] || (typeof FOE3 === "object" && FOE3[kind] ? FOE3[kind](c) : "")}</svg>`;
 }
 
 function diagram(d, c) {

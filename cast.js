@@ -5,6 +5,7 @@ const CAST = {
   rook: { name: "Rook", color: "#b0a2ee" }, jun: { name: "Jun", color: "#e8a866" }, mother: { name: "Mother", color: "#9fcbe0" },
   yuna: { name: "Yuna", color: "#f5cf4a" }, voss: { name: "Voss", color: "#cfd8e2" }, lux: { name: "Lux", color: "#ff93cb" },
   hale: { name: "Hale", color: "#f58a55" }, bram: { name: "Bram", color: "#a3bd9d" }, ines: { name: "Ines", color: "#62d3c0" },
+  niko: { name: "Niko", color: "#86dd86" }, nikodark: { name: "Niko", color: "#b7d3c0" },
 };
 
 const castArt = (() => {
@@ -38,7 +39,7 @@ const castArt = (() => {
   const lumps = (list, fill) => list.map(q => c(...q, INK)).join("") + list.map(q => c(q[0], q[1], q[2] - 3.5, fill)).join("");
 
   function eye(x, s, o, m, id) {
-    const [dark, light] = o.iris, gx = (o.gaze || 0) * s, dy = m === "hurt" ? 4 : 0, sx = o.ex || .94;
+    const [dark, light] = o.iris, gx = ((o.gaze && o.gaze[m]) ?? (+o.gaze || 0)) * s, dy = m === "hurt" ? 4 : 0, sx = o.ex || .94;
     if (m === "smile" && !o.openSmile) return p(`M${x - 22 * sx} 233 Q${x} 213 ${x + 22 * sx} 233`, "none", INK, 5)
       + (o.lash ? p(`M${x + s * 21} 231 l${s * 10} -6 M${x + s * 16} 225 l${s * 8} -8`, "none", INK, 3) : "");
     const open = (o.open || .92) * { calm: 1, hurt: .9, firm: .86, smile: .88 }[m], shape = "M-24 2 Q-8 -19 12 -15 Q22 -12 25 0 Q18 17 2 19 Q-15 17 -24 2Z", k = `${id}e${s < 0 ? "l" : "r"}`;
@@ -170,13 +171,45 @@ const castArt = (() => {
     },
   };
 
+  /* Niko, and Niko late in the climb */
+  const grin = (m, lip) => ({
+    calm: p("M182 291 Q201 301 219 287 M217 283 q5 2 5 7", "none", lip, 3.4) + p("M194 306 h12", "none", lip, 2, 'opacity=".4"'),
+    smile: p("M164 281 Q200 291 236 281 Q230 317 200 318 Q170 317 164 281Z", "#4a1a1c", lip, 3) + f("M168 284 Q200 293 232 284 L228 298 Q221 301 214 302 L212 296 L205 294 L201 303 Q183 303 172 298Z", "#fff") + p("M186 289 V302 M200.500 291 V302 M214 289 V301", "none", "#c9d2da", 1.5),
+    hurt: p("M185 296 Q199 298 211 292 Q216 290 218 287", "none", lip, 3.4) + p("M181 291 q-3 4 -1 8", "none", lip, 2),
+    firm: p("M184 294 Q200 290 217 293", "none", lip, 3.6),
+  })[m];
+  const windHair = (base, light) => p("M110 228 Q92 160 122 116 Q112 100 96 98 Q122 78 146 88 Q146 66 132 54 Q170 48 188 70 Q200 48 224 34 Q226 54 238 66 Q262 46 296 50 Q280 64 280 82 Q306 80 328 94 Q306 100 300 116 Q322 130 330 154 Q310 148 298 154 Q304 194 290 228 Q286 196 274 176 Q266 190 250 196 Q256 180 250 162 Q236 186 212 192 Q222 176 218 158 Q200 184 176 192 Q184 176 180 162 Q160 188 138 196 Q122 208 110 228Z", base, INK, 4)
+    + p("M132 132 Q150 100 190 90 M148 150 Q176 116 226 98 M196 138 Q222 112 270 102 M244 136 Q262 126 294 130 M124 178 Q124 154 136 140 M286 190 Q288 172 282 156", "none", light, 4.5);
+  WHO.niko = {
+    skin: SKIN.warm, face: "square", iris: ["#3f5a3a", "#9ccb74"], brow: "#8a6234", bw: 7, w: 172, grad: ["#5c9a52", "#2a5231"], open: .94, gaze: { hurt: 8 },
+    brows: { hurt: ["M141 204 Q161 189 185 193", "M215 199 Q238 197 259 206"] },
+    mouth: (m) => grin(m, "#6b342c"),
+    behind: () => p("M114 214 Q100 130 160 92 Q236 64 286 112 Q304 150 288 214 Q302 232 300 252 Q284 244 274 262 H126 Q118 246 100 250 Q100 232 114 214Z", "#96703a"),
+    clothes: () => p("M152 368 Q200 410 248 368 L256 398 L206 520 H194 L144 398Z", "#d9d2c0", INK, 3) + p("M156 352 L116 392 L150 446 L196 520 M244 352 L284 392 L250 446 L204 520", "#3f7540", INK, 4) + p("M127 394 L156 440 M273 394 L244 440", "none", "#8cc47c", 3)
+      + p("M74 446 l44 -10 l10 40 l-44 10z", "#a8763c", INK, 2.5) + p("M80 450 l35 -8 l8 32 l-35 8z", "none", "#f0dcae", 2, 'stroke-dasharray="5 4"') + p("M318 428 l26 12 l-10 28 l-27 -11z", "#4a6f94", INK, 2.5) + p("M320 434 l18 8 l-7 20 l-19 -8z", "none", "#cfe0ee", 2, 'stroke-dasharray="4 4"')
+      + p("M252 470 L250 420 L262 427 L268 414 L279 424 L288 411 L298 420 L302 470Z", "#eadfbe", INK, 2.6) + p("M258 450 q12 -18 22 -8 t16 -16", "none", "#c9472f", 3, 'stroke-dasharray="5 4"') + p("M258 438 l9 -10 l7 9", "none", "#8a7a55", 2.2)
+      + p("M244 452 h64 v50 h-64z", "#4f8a4a", INK, 3) + p("M244 466 h64", "none", INK, 2.4) + p("M249 496 h54", "none", "#a9d89a", 2, 'stroke-dasharray="5 4"')
+      + p("M158 344 Q200 378 242 344 L246 362 Q200 400 154 362Z", "#b8432f", INK, 3.4) + p("M166 362 Q200 386 234 362", "none", "#7d271b", 3) + p("M180 378 L160 420 L174 416 L182 428 L194 384Z", "#a33a28", INK, 3) + p("M176 368 q14 -6 22 6 q-4 16 -20 12 q-8 -8 -2 -18z", "#c9523c", INK, 3),
+    marks: (s, m) => [[146, 254], [154, 262], [163, 256], [172, 263], [228, 263], [237, 256], [246, 262], [254, 254], [194, 252], [207, 254]].map(q => c(...q, 2, "#b06a3a")).join("") + (m === "hurt" ? p("M271 204 Q263 217 271 221 Q279 217 271 204Z", "#cfeaf5", "#5d8ba0", 1.6) : ""),
+    hair: () => windHair("#d2a354", "#f3d48e"),
+  };
+  WHO.nikodark = { ...WHO.niko,
+    skin: SKIN.pale, brow: "#e9eff2", bw: 7.5, bags: 1, dull: 1, open: .74, openSmile: 1, gaze: { hurt: 8, calm: 2 }, grad: ["#47704a", "#1d3826"],
+    mouth: (m) => grin(m, "#7b4a4c") + p({ smile: "M221 309 l5 5 l-1 4", calm: "M207 293 l3 3 l-2 4", hurt: "M195 294 l-2 3 l3 4", firm: "M208 289 l-2 4 l3 4" }[m], "none", "#b0353a", 2.4),
+    marks: (s, m) => `<g fill="#4c3a5c" opacity=".32"><ellipse cx="162" cy="237" rx="30" ry="25"/><ellipse cx="238" cy="237" rx="30" ry="25"/></g>` + WHO.niko.marks(s, "calm") + f("M134 258 Q146 284 168 302 Q148 298 138 280Z M266 258 Q254 284 232 302 Q252 298 262 280Z", s[2], 'opacity=".55"') + p("M248 272 l12 -8 M250 278 l5 -8", "none", "#a04f4a", 2.4),
+    behind: () => p("M114 214 Q100 130 160 92 Q236 64 286 112 Q304 150 288 214 Q302 232 300 252 Q284 244 274 262 H126 Q118 246 100 250 Q100 232 114 214Z", "#6f5a3c"),
+    hair: () => windHair("#a5875a", "#d9cfb6") + f("M96 98 Q122 78 146 88 Q130 92 122 106Z M132 54 Q170 48 188 70 Q160 62 146 72Z M224 34 Q226 54 238 66 Q224 64 212 54Z M296 50 Q280 64 280 82 Q268 72 262 58Z M328 94 Q306 100 300 116 Q292 100 298 88Z M330 154 Q310 148 298 154 Q298 138 310 130Z", "#eef4f8") + p("M138 196 Q160 188 180 162 M176 192 Q200 184 218 158 M212 192 Q236 186 250 162 M110 228 Q122 208 138 196", "none", "#eef4f8", 4) + [[152, 112], [174, 130], [214, 84], [242, 116], [266, 92], [206, 112], [280, 140], [132, 158]].map(q => c(...q, 3.4, "#eef4f8")).join(""),
+    top: () => p("M44 446 Q46 420 66 414 Q74 398 92 400 Q104 388 124 394 Q120 410 104 412 Q96 424 82 422 Q76 436 62 436 Q56 448 44 446Z M356 446 Q354 420 334 414 Q326 398 308 400 Q296 388 276 394 Q280 410 296 412 Q304 424 318 422 Q324 436 338 436 Q344 448 356 446Z", "#eef4f8", INK, 3)
+      + p("M92 524 L104 470 Q104 452 120 448 L158 440 Q176 440 178 456 L180 486 Q178 500 162 504 L154 524Z", "#efe9dc", INK, 4) + p("M120 449 Q116 438 126 434 Q136 430 139 443 M139 444 Q138 431 149 430 Q160 430 159 440 M159 441 Q161 431 170 434 Q179 438 177 451", "#e6cfc6", INK, 3) + p("M106 468 Q140 452 178 462 M104 482 Q142 466 180 478 M100 500 Q140 480 174 496 M118 448 Q140 476 160 504", "none", "#b8ad98", 3) + p("M164 494 l16 10 l-5 -14", "#efe9dc", INK, 2.6),
+  };
+
   const teeth = m => ({ calm: p("M178 288 Q200 295 222 288 Q216 303 200 304 Q184 303 178 288Z", "#fff", "#6b342c", 2.6), smile: p("M170 283 Q200 292 230 283 Q224 311 200 312 Q176 311 170 283Z", "#fff", "#6b342c", 2.8) + p("M174 297 Q200 304 226 297", "none", "#c9d2da", 1.6) })[m];
 
   return function castArt(id, mood = "calm") {
     const o = WHO[id];
     if (!o) return "";
     const m = BROW[mood] ? mood : "calm", s = o.skin, u = `c_${id}_${m}_`, g = k => `url(#${u}${k})`, face = FACE[o.face];
-    const mouth = o.mouth === "none" ? "" : (o.mouth === "teeth" && teeth(m)) || (o.lips
+    const brows = (o.brows && o.brows[m]) || BROW[m], mouth = typeof o.mouth === "function" ? o.mouth(m, s) : o.mouth === "none" ? "" : (o.mouth === "teeth" && teeth(m)) || (o.lips
       ? p(LIPS[m], o.lips, s[3], 1.6) + p(MOUTH[m], "none", "#4a1a1c", 2) + p("M194 298 q6 3 11 0", "none", "#fff", 2, 'opacity=".45"')
       : p(MOUTH[m], "none", "#6b342c", 3.4) + p("M194 305 h12", "none", s[1], 2.2));
     const nose = [p("M201 246 L194 265 L202 268", "none", s[3], 2.4), p("M204 234 L192 264 Q198 271 208 267", "none", s[3], 2.8), p("M206 224 Q200 240 189 260 Q190 270 202 271 Q210 271 213 264", "none", s[3], 3)][o.nose || 0];
@@ -188,7 +221,7 @@ const castArt = (() => {
       ${p(o.face === "broad" ? "M113 222 Q98 214 101 238 Q105 264 122 262Z M287 222 Q302 214 299 238 Q295 264 278 262Z" : "M121 222 Q106 214 109 238 Q113 264 130 262Z M279 222 Q294 214 291 238 Q287 264 270 262Z", s[0], INK, 2.5)}
       ${p(face, s[0], INK, 3)}<g clip-path="url(#${u}f)">${f("M290 170 C284 250 272 286 240 312 Q216 333 196 342 H300Z M246 110 Q264 200 250 264 Q238 308 198 336 L290 340 V110Z", s[1], 'opacity=".5"')}${f(o.bare ? `M110 120 H290 V200 Q262 ${o.bare + 8} 200 ${o.bare} Q138 ${o.bare + 8} 110 200Z` : "M110 120 H290 V196 Q236 188 222 202 Q196 188 176 202 Q156 190 110 200Z", s[2], 'opacity=".42"')}</g>
       ${p("M143 262 l9 -5 M150 266 l9 -5 M243 262 l9 -5 M250 266 l9 -5", "none", s[4], 2.4, `opacity="${m === "firm" ? .35 : .7}"`)}
-      ${o.marks ? o.marks(s) : ""}${bags}${nose}${mouth}${eye(162, -1, o, m, u)}${eye(238, 1, o, m, u)}
-      ${o.beard ? o.beard(m) : ""}${o.hair(g)}${p(BROW[m].join(" "), "none", o.brow, o.bw)}${o.top ? o.top(g) : ""}</svg>`;
+      ${o.marks ? o.marks(s, m) : ""}${bags}${nose}${mouth}${eye(162, -1, o, m, u)}${eye(238, 1, o, m, u)}
+      ${o.beard ? o.beard(m) : ""}${o.hair(g)}${p(brows.join(" "), "none", o.brow, o.bw)}${o.top ? o.top(g, m) : ""}</svg>`;
   };
 })();

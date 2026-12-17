@@ -1,11 +1,11 @@
 "use strict";
-const $ = (s, r = document) => r.querySelector(s), app = $("#app"), TEST = new URLSearchParams(location.search).has("test"), FROM = 8, KEY = TEST ? "white-ridge-test" : "white-ridge-1";   // test mode starts at Lantern House and has its own save
+const $ = (s, r = document) => r.querySelector(s), app = $("#app"), TEST = new URLSearchParams(location.search).has("test"), FROM = 8, KEY = TEST ? "white-ridge-test" : "white-ridge-1";   // test mode: every camp is open, with its own save
 const el = (html) => { const t = document.createElement("template"); t.innerHTML = html.trim(); return t.content.firstElementChild; };
 const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
-const PEAK = 15, N = LEVELS.length;                  // two mountains of 15 camps
-const MOUNTAINS = ["White Ridge", "Black Crown"], peak = (i) => Math.min(1, Math.floor(i / PEAK)), part = (i) => (i >= N ? 1 : (i % PEAK) / PEAK);
+const PEAK = 15, N = LEVELS.length;                  // each mountain has 15 camps
+const MOUNTAINS = ["White Ridge", "Black Crown", "Twin Spire"], peak = (i) => Math.min(MOUNTAINS.length - 1, Math.floor(i / PEAK)), part = (i) => (i >= N ? 1 : (i % PEAK) / PEAK);
 const ORDER = ["story", "learn", "climb", "face", "done"];
 
 /* ---------- saved progress ---------- */
@@ -20,11 +20,12 @@ let warm = 100, level = null, stage = null, keys = null;
 /* ---------- sky: night at the bottom of the mountain, sunrise at the top ---------- */
 const sky = $("#sky"), g = sky.getContext("2d");
 const PAL = [["#0a1020", "#1b2a45", "#33506e"], ["#16243a", "#3b5570", "#7d97ab"], ["#33415c", "#8793a6", "#c9d0d6"], ["#27365f", "#b9737a", "#f6c48a"]];
+const PAL3 = [["#2a2036", "#8a4f55", "#e9a878"], ["#1f3550", "#5d86a3", "#cfdde4"], ["#141a2c", "#2f3d5c", "#6a7a94"], ["#3a3560", "#d0787a", "#ffd79a"]];
 const PAL2 = [["#150f1d", "#33263f", "#5b4158"], ["#1d1a2a", "#4a4458", "#8b7f8d"], ["#10141f", "#26344a", "#566b80"], ["#1f3350", "#7c8fa6", "#ffd9a0"]];
-const FOE = [["#7fa6d9", "#9db3c9", "#d98a5b", "#d66a6a"], ["#e0b04e", "#d9849c", "#9fb6cf", "#e58f5a"]];
+const FOE = [["#7fa6d9", "#9db3c9", "#d98a5b", "#d66a6a"], ["#e0b04e", "#d9849c", "#9fb6cf", "#e58f5a"], ["#e6a35c", "#d8705a", "#8fb9c9", "#f0b45c"]];
 let height = 0, want = 0, range = 0, flakes = [], W, H;
 const mix = (a, b, t) => { const p = (h, i) => parseInt(h.slice(i, i + 2), 16); return "#" + [1, 3, 5].map((i) => Math.round(p(a, i) + (p(b, i) - p(a, i)) * t).toString(16).padStart(2, "0")).join(""); };
-const pal = (h) => { const P = range ? PAL2 : PAL, x = Math.min(.999, Math.max(0, h)) * (P.length - 1), i = Math.floor(x); return P[i].map((c, k) => mix(c, P[i + 1][k], x - i)); };
+const pal = (h) => { const P = [PAL, PAL2, PAL3][range], x = Math.min(.999, Math.max(0, h)) * (P.length - 1), i = Math.floor(x); return P[i].map((c, k) => mix(c, P[i + 1][k], x - i)); };
 function ridge(seed, base, amp, col) {
   g.fillStyle = col; g.beginPath(); g.moveTo(0, H);
   for (let x = 0; x <= W + 14; x += 14) { const u = x / Math.max(W, 900) * 9 + seed; g.lineTo(x, base - amp * (Math.abs(Math.sin(u * .9)) * .6 + Math.abs(Math.sin(u * 2.3 + seed)) * .28 + Math.abs(Math.sin(u * 6.1)) * .1)); }
@@ -94,15 +95,16 @@ document.addEventListener("keydown", (e) => {
 const pickKey = (box) => (e) => { const b = box.querySelectorAll("button")[+e.key - 1]; if (b && !b.disabled) b.click(); };
 $("#toMap").onclick = () => map(); $("#toBook").onclick = () => book();
 
+const swap = () => { location.search = TEST ? "" : "?test"; };
+
 /* ---------- title ---------- */
 function title() {
   level = null;
-  const n = el(`<div class="title"><div class="words"><h1>White Ridge</h1><p>One quiet climber. Two mountains. At every camp something, or someone, tries to send him back down, and one more piece of ROS 2 helps him up.</p><div class="row"></div></div><div class="pic">${hero(S.done === N ? "smile" : "calm")}</div></div>`), row = $(".row", n);
+  const n = el(`<div class="title"><div class="words"><h1>White Ridge</h1><p>One quiet climber. Three mountains. At every camp something, or someone, tries to send him back down, and one more piece of ROS 2 helps him up.</p><div class="row"></div></div><div class="pic">${hero(S.done === N ? "smile" : "calm")}</div></div>`), row = $(".row", n);
   const add = (t, f, c = "btn") => { const b = el(`<button class="${c}">${t}</button>`); b.onclick = f; row.append(b); return b; };
   if (S.at) add("Continue climbing", () => go(S.at.i, S.at.stage)); else if (!S.done) add("Start climbing", () => go(0, "story"));
   add("Open the map", () => map(), S.done && !S.at ? "btn" : "ghost");
-  if (TEST) add("Restart at Lantern House", () => { S = fresh(); go(FROM, "story"); }, "ghost");
-  add(TEST ? "Leave test mode" : "Test from Lantern House", () => { location.search = TEST ? "" : "?test"; }, "ghost");
+  add(TEST ? "Leave test mode" : "Test any level", swap, "ghost");
   show(n, "", S.done === N ? 1 : part(S.done), peak(Math.min(S.done, N - 1))); $("button", row).focus({ preventScroll: true });
 }
 
@@ -110,10 +112,10 @@ function title() {
 const PATHS = [[[118, 640], [236, 618], [356, 592], [296, 544], [206, 508], [300, 466], [410, 452], [502, 418], [424, 376], [350, 336], [438, 296], [522, 262], [470, 212], [524, 160], [500, 92]],
   [[90, 650], [196, 628], [300, 604], [236, 556], [330, 520], [430, 540], [520, 500], [452, 448], [380, 400], [452, 356], [540, 320], [492, 268], [560, 226], [520, 176], [566, 124]]];
 function map(sel = Math.min(S.done, N - 1)) {
-  level = null; const M = peak(sel), base = M * PEAK, got = Math.min(PEAK, Math.max(0, S.done - base)), DARK = M === 1, PATH = PATHS[M];
+  level = null; const M = peak(sel), base = M * PEAK, got = Math.min(PEAK, Math.max(0, S.done - base)), DARK = M > 0, PATH = M === 2 ? PATH3 : PATHS[M];
   const route = (a) => a.map((p, i) => (i ? "L" : "M") + p[0] + " " + p[1]).join(" "), now = Math.min(got, PEAK - 1);
   const n = el(`<div class="map"><div class="mtn"><svg viewBox="0 0 900 700" preserveAspectRatio="xMidYMax meet">
-    ${DARK ? `    <path d="M-400 700 L40 600 L150 480 L210 520 L330 330 L372 372 L450 180 L484 92 L508 170 L536 116 L566 108 L590 168 L622 88 L650 200 L700 330 L752 300 L880 560 L1300 700Z" fill="#59607a"/>
+    ${M === 2 ? MOUNT3 : DARK ? `    <path d="M-400 700 L40 600 L150 480 L210 520 L330 330 L372 372 L450 180 L484 92 L508 170 L536 116 L566 108 L590 168 L622 88 L650 200 L700 330 L752 300 L880 560 L1300 700Z" fill="#59607a"/>
     <path d="M566 108 L590 168 L622 88 L650 200 L700 330 L752 300 L880 560 L1300 700 H480 L590 560 L520 470 L610 380 L548 290 L600 220Z" fill="#23283a"/>
     <path d="M484 92 L508 170 L536 116 L566 108 L600 220 L548 290 L610 380 L520 470 L590 560 L480 700 H330 L420 600 L372 520 L470 420 L420 330 L500 250 L470 190Z" fill="#3b4158"/>
     <path d="M484 92 L470 150 L492 170 L508 170Z M622 88 L612 150 L640 165Z M536 116 L540 160 L566 150 L566 108Z M330 330 L318 390 L350 372 L372 372Z M150 480 L140 540 L180 515 L210 520Z M752 300 L744 360 L790 378Z" fill="#dfe6ee"/>
@@ -122,30 +124,31 @@ function map(sel = Math.min(S.done, N - 1)) {
     <path d="M500 76 L470 170 L510 230 L440 330 L480 400 L380 520 L420 620 L360 700 H470 L560 560 L500 480 L590 400 L520 300 L560 240Z" fill="#9fb3c3"/>
     <path d="M330 300 L350 380 L300 430 L320 500 M170 470 L200 540 L150 600 M690 380 L680 470 L740 540 M600 180 L610 260 L650 320" stroke="#4d6478" stroke-width="5" fill="none" stroke-linejoin="round" opacity=".7"/>
 `}
-    <path d="${route(PATH)}" fill="none" stroke="${DARK ? "#e8dcc0" : "#2c3e50"}" stroke-width="3" stroke-dasharray="3 8" stroke-linecap="round"/>
+    <path d="${route(PATH)}" fill="none" stroke="${M === 1 ? "#e8dcc0" : "#2c2f3e"}" stroke-width="3" stroke-dasharray="3 8" stroke-linecap="round"/>
     ${now ? `<path d="${route(PATH.slice(0, now + 1))}" fill="none" stroke="#c9472f" stroke-width="5" stroke-linejoin="round"/>` : ""}
     <g class="camps"></g><g transform="translate(${PATH[now][0] + 25} ${PATH[now][1] + 12}) scale(1.35)">${MINI}</g>
     ${got === PEAK && !DARK ? `<path d="M500 78 V30" stroke="#2a1d19" stroke-width="4"/><path d="M502 30 L548 42 L502 56Z" fill="#c9472f"/>` : ""}</svg><div class="peaks"></div></div><aside class="side"></aside></div>`);
   const draw = (i) => {
-    const L = LEVELS[i], open = i <= S.done, done = i < S.done;
+    const L = LEVELS[i], open = TEST || i <= S.done, done = i < S.done;
     n.querySelectorAll(".camp").forEach((c, k) => c.classList.toggle("sel", k + base === i));
     const side = $(".side", n); side.style.setProperty("--foe", foeColor(i));
-    side.innerHTML = `<div class="foe">${open && L.host && who(L.host) ? art(L.host, L.hostMood || "calm") : foeArt(L.art, foeColor(i))}</div><h2>${L.camp}</h2><div class="alt">${L.alt} m</div><dl><dt>Lesson</dt><dd>${L.topic}</dd><dt>In the way</dt><dd>${open ? L.foe : "Not seen yet"}</dd><dt>You gain</dt><dd>${L.gear}</dd></dl>${open ? "" : `<p>Reach ${LEVELS[S.done].camp} and finish it first.</p>`}<div class="foot"><div class="pack" aria-label="Your pack">${LEVELS.slice(base, Math.max(base, S.done)).slice(0, PEAK).map((x) => `<span>${x.gear}</span>`).join("") || "<p>Your pack is empty. That changes at the first camp.</p>"}</div>${DARK ? team() : ""}</div>`;
+    side.innerHTML = `<div class="foe">${open && L.host && who(L.host) ? art(L.host, L.hostMood || "calm") : foeArt(L.art, foeColor(i))}</div><h2>${L.camp}</h2><div class="alt">${L.alt} m</div><dl><dt>Lesson</dt><dd>${L.topic}</dd><dt>In the way</dt><dd>${open ? L.foe : "Not seen yet"}</dd><dt>You gain</dt><dd>${L.gear}</dd></dl>${open ? "" : `<p>Reach ${LEVELS[S.done].camp} and finish it first.</p>`}<div class="foot"><div class="pack" aria-label="Your pack">${LEVELS.slice(base, Math.max(base, S.done)).slice(0, PEAK).map((x) => `<span>${x.gear}</span>`).join("") || "<p>Your pack is empty. That changes at the first camp.</p>"}</div>${M === 1 ? team() : ""}</div>`;
     if (open) {
-      const mid = S.at && S.at.i === i, b = el(`<button class="btn">${mid ? "Continue" : done ? "Climb it again" : "Set out"}</button>`);
+      const mid = S.at && S.at.i === i && !(TEST && S.at.stage === "story"), b = el(`<button class="btn">${mid ? "Continue" : done ? "Climb it again" : "Set out"}</button>`);
       b.onclick = () => go(i, mid ? S.at.stage : "story"); side.insertBefore(b, $(".foot", side));
     }
   };
   PATH.forEach((p, i) => {
-    const at = i + base, c = document.createElementNS("http://www.w3.org/2000/svg", "g"), st = at < S.done ? "done" : at === S.done ? "now" : "lock";
+    const at = i + base, c = document.createElementNS("http://www.w3.org/2000/svg", "g"), st = at < S.done ? "done" : at === S.done ? "now" : TEST ? "free" : "lock";
     c.setAttribute("class", "camp " + st); c.setAttribute("transform", `translate(${p[0]} ${p[1]})`); c.setAttribute("tabindex", "0"); c.setAttribute("role", "button");
     c.setAttribute("aria-label", `${LEVELS[at].camp}, ${LEVELS[at].topic}${st === "lock" ? ", locked" : ""}`); c.innerHTML = `<circle r="13"/><text y="4">${at + 1}</text>`;
     c.onclick = () => draw(at); c.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); draw(at); } }; $(".camps", n).append(c);
   });
   MOUNTAINS.forEach((t, m) => {
-    const shut = m && S.done < PEAK, b = el(`<button class="ghost" aria-pressed="${m === M}" ${shut ? "disabled" : ""}>${t}${shut ? " (locked)" : ""}</button>`);
-    b.onclick = () => map(m === peak(Math.min(S.done, N - 1)) ? undefined : m * PEAK + (m ? 0 : PEAK - 1)); $(".peaks", n).append(b);
+    const shut = !TEST && S.done < m * PEAK, b = el(`<button class="ghost" aria-pressed="${m === M}" ${shut ? "disabled" : ""}>${t}${shut ? " (locked)" : ""}</button>`);
+    b.onclick = () => map(m === peak(Math.min(S.done, N - 1)) ? undefined : m * PEAK + (S.done < m * PEAK ? 0 : PEAK - 1)); $(".peaks", n).append(b);
   });
+  const t = el(`<button class="ghost">${TEST ? "Leave test mode" : "Test any level"}</button>`); t.onclick = swap; $(".peaks", n).append(t);
   draw(sel); show(n, `${MOUNTAINS[M]}<small>${got} of ${PEAK} camps passed</small>`, got / PEAK, M);
 }
 /* Who Sei has brought back on his rope */
@@ -277,15 +280,15 @@ function face() {
 function done() {
   const first = level >= S.done; S.done = Math.max(S.done, level + 1);
   S.at = S.done < N ? { i: S.done, stage: "story" } : null; save();
-  const i = level, L = lv(), end = i === N - 1, top = i === PEAK - 1;
+  const i = level, L = lv(), end = i === N - 1, top = !end && i % PEAK === PEAK - 1, m = peak(i);
   talkScene(L.end, () => {
     const saved = (L.saves || []).map((id) => who(id)?.name).filter(Boolean).join(" and ");
-    const big = end ? "The top of the Black Crown" : top ? "The top of White Ridge" : L.camp + " is below you now";
-    const sub = end ? "8420 m. Two people, one very small table of snow, and nobody missing." : top ? "8163 m. The sun comes up for everyone who is here to see it." : `${LEVELS[i + 1].alt} m is next.`;
-    const tail = end ? "You have walked the beginner and the intermediate road of ROS 2. Now build something of your own in <code>~/ros2_ws</code>." : top ? "That was the whole beginner course of ROS 2. The next mountain is the intermediate one, and this time Sei does not climb alone." : "The commands from this camp are in your journal.";
+    const big = end || top ? "The top of " + ["White Ridge", "the Black Crown", "the Twin Spire"][m] : L.camp + " is below you now";
+    const sub = end || top ? ["8163 m. The sun comes up for everyone who is here to see it.", "8420 m. Two people, one very small table of snow, and nobody missing.", "8050 m. The lower one of the two. The right one."][m] : `${LEVELS[i + 1].alt} m is next.`;
+    const tail = end || top ? ["That was the whole beginner course of ROS 2. The next mountain is the intermediate one, and this time Sei does not climb alone.", "That was the intermediate course of ROS 2. The next mountain is about Gazebo, and somebody has been waiting for Sei at its foot for seven years.", "You have walked the beginner and intermediate roads of ROS 2, and the Gazebo one. Now build a robot of your own, and give it a world."][m] : "The commands from this camp are in your journal.";
     const n = el(`<div class="page"><div class="sheet endgrid"><div>${hero("smile")}</div><div><h2>${big}</h2><p class="lead">${sub}</p><div class="quote">${L.note}</div><p>${first && !end ? `Into the pack: <b>${L.gear}</b>. ` : ""}${saved ? `On your rope now: <b>${saved}</b>. ` : ""}${tail}</p>${L.care ? `<div class="care">${L.care}</div>` : ""}<div class="foot"></div></div></div></div>`), f = $(".foot", n);
-    const a = el(`<button class="btn">${end ? "See the mountain" : top ? "To the Black Crown" : "On to " + LEVELS[i + 1].camp}</button>`), b = el(`<button class="ghost">${end ? "Read the journal" : "Back to the map"}</button>`);
-    a.onclick = () => (end || top ? map(end ? N - 1 : PEAK) : go(i + 1, "story")); b.onclick = () => (end ? book() : map()); f.append(a, b);
+    const a = el(`<button class="btn">${end ? "See the mountain" : top ? "To the " + MOUNTAINS[m + 1] : "On to " + LEVELS[i + 1].camp}</button>`), b = el(`<button class="ghost">${end ? "Read the journal" : "Back to the map"}</button>`);
+    a.onclick = () => (end || top ? map(end ? N - 1 : i + 1) : go(i + 1, "story")); b.onclick = () => (end ? book() : map()); f.append(a, b);
     level = null; show(n, `${L.camp}<small>passed</small>`, (i % PEAK + 1) / PEAK, peak(i)); a.focus({ preventScroll: true });
   });
 }
@@ -299,4 +302,4 @@ function book() {
   show(n, `Journal<small>${S.done} of ${N} pages</small>`, S.done === N ? 1 : part(S.done), peak(Math.min(S.done, N - 1)));
 }
 
-range = peak(Math.min(S.done, N - 1)); height = want = S.done === N ? 1 : part(S.done); resize(); title(); if (!calm) requestAnimationFrame(frame);
+range = peak(Math.min(S.done, N - 1)); height = want = S.done === N ? 1 : part(S.done); resize(); TEST ? map(Math.min(S.done, N - 1)) : title(); if (!calm) requestAnimationFrame(frame);

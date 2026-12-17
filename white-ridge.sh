@@ -1,6 +1,6 @@
 #!/bin/bash
 # Open White Ridge in its own window. Works offline.
-# ./white-ridge.sh test   start at Lantern House (level 9), with a separate save
+# ./white-ridge.sh test   every level open, with a separate save
 here="$(dirname "$(readlink -f "$0")")"
 url="file://$here/index.html"; [ "${1:-}" = test ] && url="$url?test"
 for b in brave-browser google-chrome chromium chromium-browser; do

@@ -44,7 +44,7 @@ pre{font:14.5px/1.6 var(--mono);background:#090d14;border-left:3px solid var(--a
 .say{margin-top:14px;color:#dfe8ee}.say.ok{color:var(--ok)}.say.no{color:#f0a08e}
 
 .actor.r>div{position:absolute;right:0;bottom:0;height:100%;transition:opacity .5s,transform .5s}.actor.r{width:calc(var(--ah,60vh)*.77)}.ghostly.behind{opacity:.5;transform:translate(16%,-5%) scale(1.06)}
-.peaks{position:absolute;left:20px;top:78px;display:flex;gap:8px}.peaks button[aria-pressed=true]{background:var(--acc);color:#1b1305;font-weight:650}.peaks button:disabled{opacity:.55;cursor:default}
+.camp.free circle{fill:#38566b;stroke:#cfdbe5}.peaks{position:absolute;left:20px;top:78px;display:flex;gap:8px;flex-wrap:wrap}.peaks button[aria-pressed=true]{background:var(--acc);color:#1b1305;font-weight:650}.peaks button:disabled{opacity:.55;cursor:default}
 .team{display:flex;gap:6px;margin-top:14px}.team figure{margin:0;flex:1;text-align:center;font-size:12.5px;filter:grayscale(1) brightness(.4)}.team figure.ok{filter:none}.team svg{width:100%;display:block}
 
 /* lessons, terminal */
