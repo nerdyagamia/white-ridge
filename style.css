@@ -111,3 +111,4 @@ pre{font:14.5px/1.6 var(--mono);background:#090d14;border-left:3px solid var(--a
 .credited #credit{display:flex}.credited main{height:calc(100% - 40px)}#credit b{color:var(--text);font-weight:650}#credit a+a{margin-left:18px}
 @media(max-width:900px){#credit{justify-content:center;text-align:center;font-size:13px;padding:6px 10px}.credited main{height:calc(100% - 84px)}}
 @media(max-width:600px){#bar .ghost{padding:.35em .6em;font-size:13px;white-space:nowrap;flex:none}#where{overflow:hidden;text-overflow:ellipsis;min-width:0;font-size:14px}#warm i{width:34px}.actor.l{left:-8px}.actor.r{right:-8px}}
+.title .about{font-size:16px;color:var(--dim);margin-top:-14px}

@@ -1,5 +1,7 @@
 # White Ridge
 
+**Play it in your browser: https://nerdyagamia.github.io/white-ridge/**
+
 Learn ROS 2 (Jazzy) and Gazebo (Harmonic) by climbing four mountains, and build a robot arm on the last one.
 
 - **White Ridge**, camps 1 to 15: the beginner tutorials, from `source setup.bash` to a robot in Gazebo. Sei climbs alone, past loneliness, bad grades, bad company, lust, burnout and himself.

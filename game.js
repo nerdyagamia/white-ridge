@@ -72,7 +72,7 @@ $("#toMap").onclick = () => map(); $("#toBook").onclick = () => book();
 /* ---------- title ---------- */
 function title() {
   level = null;
-  const n = el(`<div class="title"><div class="words"><h1>White Ridge</h1><p>One quiet climber. ${COUNT} mountains. At every camp something, or someone, tries to send him back down, and one more piece of ROS 2 helps him up.</p><div class="row"></div></div><div class="pic">${hero(S.done === N ? "awe" : "lonely")}</div></div>`), row = $(".row", n);
+  const n = el(`<div class="title"><div class="words"><h1>White Ridge</h1><p>One quiet climber. ${COUNT} mountains. At every camp something, or someone, tries to send him back down, and one more piece of ROS 2 helps him up.</p><p class="about">A free browser game that teaches ROS 2 and Gazebo in ${N} levels, from the first command to a working robot arm.</p><div class="row"></div></div><div class="pic">${hero(S.done === N ? "awe" : "lonely")}</div></div>`), row = $(".row", n);
   const add = (t, f, c = "btn") => { const b = el(`<button class="${c}">${t}</button>`); b.onclick = f; row.append(b); return b; };
   if (S.at) add("Continue climbing", () => go(S.at.i, S.at.stage)); else if (!S.done) add("Start climbing", () => go(0, "story")); else if (S.done < N) add("Set out for " + (S.done === START[peak(S.done)] ? THE[peak(S.done)] : LEVELS[S.done].camp), () => go(S.done, "story"));
   add("Open the map", () => map(), S.done === N ? "btn" : "ghost");
