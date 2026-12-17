@@ -9,6 +9,8 @@ It runs offline in a browser and needs no ROS installation: the terminal in the 
 
 Start it with `./white-ridge.sh`, or open `index.html`.
 
+`./white-ridge.sh test`, or "Test from Lantern House" on the title screen, starts at camp 9 with its own save.
+
 | File | What is in it |
 |---|---|
 | `content.js`, `content2.js` | Story, lessons, practice tasks and questions, one file per mountain |

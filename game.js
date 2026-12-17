@@ -1,5 +1,5 @@
 "use strict";
-const $ = (s, r = document) => r.querySelector(s), app = $("#app"), KEY = "white-ridge-1";
+const $ = (s, r = document) => r.querySelector(s), app = $("#app"), TEST = new URLSearchParams(location.search).has("test"), FROM = 8, KEY = TEST ? "white-ridge-test" : "white-ridge-1";   // test mode starts at Lantern House and has its own save
 const el = (html) => { const t = document.createElement("template"); t.innerHTML = html.trim(); return t.content.firstElementChild; };
 const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -9,7 +9,8 @@ const MOUNTAINS = ["White Ridge", "Black Crown"], peak = (i) => Math.min(1, Math
 const ORDER = ["story", "learn", "climb", "face", "done"];
 
 /* ---------- saved progress ---------- */
-let S = { done: 0, at: null };          // done = levels finished, at = {i, stage} to resume
+const fresh = () => (TEST ? { done: FROM, at: { i: FROM, stage: "story" } } : { done: 0, at: null });
+let S = fresh();          // done = levels finished, at = {i, stage} to resume
 try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch { /* a broken save starts fresh */ }
 S.done = Math.min(N, Math.max(0, S.done | 0));
 if (!S.at || !LEVELS[S.at.i] || S.at.i > S.done || !ORDER.includes(S.at.stage)) S.at = null;
@@ -69,7 +70,7 @@ $("#sound").onclick = (e) => {
 function show(node, where, h, r = level === null ? range : peak(level)) {
   if (r !== range) { range = r; height = h; }
   keys = null; app.replaceChildren(node); app.scrollTop = 0; want = h; if (calm) { height = h; paint(); }
-  $("#bar").hidden = !where; if (where) $("#where").innerHTML = where;
+  $("#bar").hidden = !where; if (where) $("#where").innerHTML = where + (TEST ? "<small>Test mode</small>" : "");
   const inLevel = level !== null; $("#steps").hidden = $("#warm").hidden = !inLevel;
   if (inLevel) $("#steps").innerHTML = ORDER.slice(0, 4).map((s, i) => `<i class="${i <= ORDER.indexOf(stage) ? "on" : ""}"></i>`).join("");
   drawWarm();
@@ -100,6 +101,8 @@ function title() {
   const add = (t, f, c = "btn") => { const b = el(`<button class="${c}">${t}</button>`); b.onclick = f; row.append(b); return b; };
   if (S.at) add("Continue climbing", () => go(S.at.i, S.at.stage)); else if (!S.done) add("Start climbing", () => go(0, "story"));
   add("Open the map", () => map(), S.done && !S.at ? "btn" : "ghost");
+  if (TEST) add("Restart at Lantern House", () => { S = fresh(); go(FROM, "story"); }, "ghost");
+  add(TEST ? "Leave test mode" : "Test from Lantern House", () => { location.search = TEST ? "" : "?test"; }, "ghost");
   show(n, "", S.done === N ? 1 : part(S.done), peak(Math.min(S.done, N - 1))); $("button", row).focus({ preventScroll: true });
 }
 
@@ -292,7 +295,7 @@ function book() {
   level = null; const L = LEVELS.slice(0, S.done);
   const n = el(`<div class="page"><div class="sheet book"><h2>Journal</h2><p class="lead">${L.length ? "What Sei wrote down, and the commands that go with it. They are the real ones, so you can use them in a terminal." : "Still empty. Finish Base Camp and the first page fills itself."}</p>${L.map((x) => `<section><h3>${x.topic}</h3><em>${x.note}</em><pre>${esc(x.tasks.map((t) => (t.code ? t.code.replace("____", t.ans) : t.ans)).join("\n"))}</pre><div class="links"><a href="${x.doc}" target="_blank" rel="noopener">Official tutorial</a></div></section>`).join("")}<div class="foot"><button class="btn">Back to the map</button><button class="ghost">Start over</button></div></div></div>`);
   $(".foot .btn", n).onclick = () => map();
-  const r = $(".foot .ghost", n); r.onclick = () => { if (r.dataset.sure) { S = { done: 0, at: null }; save(); title(); } else { r.dataset.sure = 1; r.textContent = "Erase all progress? Click again"; } };
+  const r = $(".foot .ghost", n); r.onclick = () => { if (r.dataset.sure) { S = fresh(); save(); title(); } else { r.dataset.sure = 1; r.textContent = "Erase all progress? Click again"; } };
   show(n, `Journal<small>${S.done} of ${N} pages</small>`, S.done === N ? 1 : part(S.done), peak(Math.min(S.done, N - 1)));
 }
 
