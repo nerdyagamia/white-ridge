@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>White Ridge</title>
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<header id="bar" hidden>
+  <button id="toMap" class="ghost">Map</button>
+  <div id="where"></div>
+  <div id="steps" aria-hidden="true"></div>
+  <div id="warm" title="Warmth. Wrong turns cost some. At zero you rest, and lose nothing."><span>Warmth</span><i><b></b></i></div>
+  <button id="toBook" class="ghost">Journal</button>
+  <button id="sound" class="ghost" aria-pressed="false">Wind off</button>
+</header>
+<main id="app"></main>
+<script src="content.js"></script>
+<script src="art.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
