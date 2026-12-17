@@ -200,7 +200,7 @@ const STORY3 = [
   care: "If giving up ever feels like more than being tired, or the quiet starts to sound good, please tell someone today: a friend, family, a doctor or a local crisis line. You do not have to find the right words first.",
 },
 {
-  alt: 7600, camp: "The Knife", foe: "Letting Go", art: "knot", host: "nikodark", hostMood: "firm", gear: "The Uncut Rope",
+  alt: 7600, camp: "The Knife", foe: "Letting Go", art: "storm", host: "nikodark", hostMood: "firm", gear: "The Uncut Rope",
   story: [
     ["me", "", "The ledge breaks. There is no sound at first. Then the rope goes tight, and Sei is lying on the edge with the whole weight of Niko on his belt."],
     ["me", "", "His ice axe holds. It is also moving, a centimetre at a time."],
