@@ -28,7 +28,7 @@ LEVELS.push(
     { ask: "First time on this computer: initialise rosdep. This one needs sudo.", ok: [/^sudo rosdep init$/], ans: "sudo rosdep init", out: "Wrote /etc/ros/rosdep/sources.list.d/20-default.list\nRecommended: please run\n\n\trosdep update", hint: "sudo rosdep ..." },
     { ask: "Fetch the newest index. Never with sudo.", ok: [/^rosdep update$/], ans: "rosdep update", out: "reading in sources list data from /etc/ros/rosdep/sources.list.d\nupdated cache in /home/sei/.ros/rosdep/sources.cache", hint: "The word is update" },
     { ask: "A Python node imports numpy only while running. Which tag?", code: "<____>python3-numpy</exec_depend>", ok: [/^exec_depend$/], ans: "exec_depend", hint: "Look at how the line ends" },
-    { ask: "Install everything the packages in src need. Skip the ones you have the source of.", ok: [/^rosdep install (?=.*(-i|--ignore-src)\b)(?=.*--from-paths? src)(?=.*-y).*$/], words: /^(rosdep|install|-i|--ignore-src|--from-paths?|src|--rosdistro|jazzy|-y|-r)$/, ans: "rosdep install --from-paths src -y --ignore-src", out: "#All required rosdeps installed successfully", hint: "rosdep install --from-paths src -y --ignore-src" },
+    { ask: "Install everything the packages in src need, without being asked each time. Skip the ones you have the source of.", ok: [/^rosdep install (?=.*(-i|--ignore-src)\b)(?=.*--from-paths? src)(?=.*-y).*$/], words: /^(rosdep|install|-i|--ignore-src|--from-paths?|src|--rosdistro|jazzy|-y|-r)$/, ans: "rosdep install --from-paths src -y --ignore-src", out: "#All required rosdeps installed successfully", hint: "rosdep install --from-paths src -y --ignore-src" },
   ],
   quiz: [
     ["Where does rosdep find out what your package needs?", ["package.xml", "CMakeCache.txt", "It guesses from the imports"], 0, "It only knows what you declared."],
@@ -56,7 +56,7 @@ LEVELS.push(
   learn: [
     ["Agree before you start", "An action needs a definition that both sides share. It is a <code>.action</code> file with three parts: <b>goal</b>, <b>result</b>, <b>feedback</b>, in that order.", "# action/Fibonacci.action\nint32 order\n---\nint32[] sequence\n---\nint32[] partial_sequence"],
     ["The order matters", "Between the first and second <code>---</code> is the <b>result</b>, not the feedback. Many people mix this up."],
-    ["Where it lives", "In a folder named <code>action</code>, inside an <code>ament_cmake</code> package."],
+    ["Where it lives", "In a folder named <code>action</code>, inside an <code>ament_cmake</code> package. Its <code>package.xml</code> also needs <code>&lt;member_of_group&gt;rosidl_interface_packages&lt;/member_of_group&gt;</code>."],
     ["Build it", "The same generator as for messages.", "find_package(rosidl_default_generators REQUIRED)\n\nrosidl_generate_interfaces(${PROJECT_NAME}\n  \"action/Fibonacci.action\"\n)"],
   ],
   diagram: { n: [["g","goal",90,60,"data"],["r","result",300,60,"data"],["f","feedback",510,60,"data"]], e: [["g","r","---"],["r","f","---"]] },
@@ -98,7 +98,7 @@ LEVELS.push(
     { ask: "Create the server.", code: "from rclpy.action import ActionServer\n\nself._action_server = ____(\n    self, Fibonacci, 'fibonacci', self.execute_callback)", ok: [/^ActionServer$/], ans: "ActionServer", hint: "It was imported one line above" },
     { ask: "Send progress to whoever is waiting.", code: "goal_handle.____(feedback_msg)", ok: [/^publish_feedback$/], ans: "publish_feedback", hint: "publish_..." },
     { ask: "The work is finished and it went well. Say so.", code: "goal_handle.____()", ok: [/^succeed$/], ans: "succeed", hint: "The verb, not the noun" },
-    { ask: "Test it from a terminal: order 5, with feedback. Type: custom_action_interfaces/action/Fibonacci", ok: [/^ros2 action send_goal (--feedback |-f )?\/?fibonacci custom_action_interfaces\/action\/Fibonacci (["'])\{ ?order: 5 ?\}\2( --feedback| -f)?$/], ans: "ros2 action send_goal --feedback fibonacci custom_action_interfaces/action/Fibonacci \"{order: 5}\"", out: "Goal accepted with ID: 8d2c...\n\nFeedback:\n  partial_sequence: [0, 1, 1]\n...\nResult:\n  sequence: [0, 1, 1, 2, 3, 5]\n\nGoal finished with status: SUCCEEDED", hint: "ros2 action send_goal --feedback fibonacci <type> \"{order: 5}\"" },
+    { ask: "Test it from a terminal: order 5, with feedback. Type: custom_action_interfaces/action/Fibonacci", ok: [/^ros2 action send_goal (--feedback |-f )?\/?fibonacci custom_action_interfaces\/action\/Fibonacci (["'])\{ ?order: 5 ?\}\2( --feedback| -f)?$/], ans: "ros2 action send_goal --feedback fibonacci custom_action_interfaces/action/Fibonacci \"{order: 5}\"", out: "Goal accepted with ID: 8d2c...\n\nFeedback:\n    partial_sequence:\n- 0\n- 1\n- 1\n...\nResult:\n    sequence:\n- 0\n- 1\n- 1\n- 2\n- 3\n- 5\n\nGoal finished with status: SUCCEEDED", hint: "ros2 action send_goal --feedback fibonacci <type> \"{order: 5}\"" },
   ],
   quiz: [
     ["Your server returns a result but never calls succeed(). What status does the client see?", ["Succeeded", "Aborted", "Nothing at all"], 1, "ROS will not assume that things went well."],
@@ -161,7 +161,7 @@ LEVELS.push(
     ["Make soup. One pot. Everybody puts something in.", true, "Hale puts in an onion as if it were a kidney. But he puts it in. For one hour the tent is just a tent."],
     ["Go outside. Better the storm than them.", false, "He lasts four minutes. The storm has no soup, and it is worse company."] ] },
   learn: [
-    ["One process, many nodes", "Normally each node is its own program. With <b>composition</b>, several nodes share <b>one process</b>. Messages between them do not need to be copied through the network: faster, and lighter."],
+    ["One process, many nodes", "Normally each node is its own program. With <b>composition</b>, several nodes share <b>one process</b>. With <code>use_intra_process_comms</code> switched on, messages between them can skip the network: faster, and lighter."],
     ["Components", "A node built for this is a <b>component</b>: a library that can be loaded, not a program of its own. In ROS 2 these are C++ nodes."],
     ["The container", "A <b>container</b> is an empty process that waits for components. You load them while it runs.", "ros2 run rclcpp_components component_container\nros2 component list\nros2 component load /ComponentManager composition composition::Talker"],
     ["The price", "They share a fate too. If one component crashes, the whole process goes down. Put together what belongs together."],
@@ -175,7 +175,7 @@ LEVELS.push(
     { ask: "Take component 1 out again.", ok: [/^ros2 component unload \/ComponentManager 1$/], ans: "ros2 component unload /ComponentManager 1", out: "Unloaded component 1 from '/ComponentManager' container node", hint: "ros2 component unload <container> <number>" },
   ],
   quiz: [
-    ["What is the main advantage of composition?", ["Messages between the nodes are cheaper", "The nodes get nicer names"], 0, "They share a process, so there is less copying."],
+    ["What is the main advantage of composition?", ["Messages between the nodes can be cheaper", "The nodes get nicer names"], 0, "They share a process, so there is less copying."],
     ["One component in a container crashes. What happens to the others?", ["They go down with it", "Nothing at all"], 0, "They share one process."],
     ["What is a component container?", ["A process that loads components while it runs", "A folder for message files"], 0, "The tent, not the people."],
   ],
@@ -200,7 +200,7 @@ LEVELS.push(
   learn: [
     ["Do not keep asking", "A node can be <b>told</b> when a parameter changes, instead of checking again and again. <b>ParameterEventHandler</b> calls your function the moment it happens."],
     ["Set it up", "Declare the parameter, make the handler, add a callback.", "self.declare_parameter('oxygen', 100)\nself.handler = ParameterEventHandler(self)\nself.callback_handle = self.handler.add_parameter_callback(\n    parameter_name='oxygen',\n    node_name='node_with_parameters',\n    callback=self.callback)"],
-    ["Keep the handle", "Store the returned <code>callback_handle</code> in <code>self</code>. If you let it go, the callback is gone too."],
+    ["Keep the handle", "Store the returned <code>callback_handle</code> in <code>self</code>, as the docs advise. You need it later to stop listening: <code>remove_parameter_callback(handle)</code>."],
     ["Others as well", "<code>node_name</code> can be another node. You can watch a setting that is not yours."],
   ],
   diagram: { n: [["s","ros2 param set",100,60,"tool"],["e","/parameter_events",310,60,"data"],["h","your callback",520,60,"node"]], e: [["s","e",""],["e","h","told at once"]] },
@@ -212,7 +212,7 @@ LEVELS.push(
   ],
   quiz: [
     ["Why is a callback better than checking every second?", ["You hear about the change at once, and waste no work", "It changes the value for you"], 0, "Told, not asking."],
-    ["Your parameter callback never runs. What might you have forgotten?", ["To keep callback_handle", "To rename the robot"], 0, "Let go of the handle and the callback is gone."],
+    ["Your parameter callback never runs. What do you check first?", ["That the parameter name and the node name match", "The colour of the terminal"], 0, "The handler only reports the exact pair you asked for."],
     ["Can a node watch another node's parameters?", ["Yes", "No"], 0, "Give it the other node's name."],
   ],
   end: [["ines", "calm", "He will not pay any more."], ["sei", "calm", "Then we will find another way to your brother. Out loud, this time."], ["voss", "firm", "...Enjoy your honesty. It is thin air up here."]],
@@ -414,7 +414,7 @@ LEVELS.push(
   learn: [
     ["Four numbers for a turn", "ROS stores rotation as a <b>quaternion</b>: <code>x, y, z, w</code>. It has no bad angles where the maths gets stuck. ROS puts <code>w</code> <b>last</b>."],
     ["No rotation", "All zero is <b>not</b> valid. 'Not turned at all' is written like this.", "x=0.0, y=0.0, z=0.0, w=1.0"],
-    ["Think in angles, send quaternions", "People think in roll, pitch, yaw. Angles are in <b>radians</b>: half a turn is pi, about 3.14.", "q = quaternion_from_euler(0.0, 0.0, 1.57)   # yaw: a quarter turn left"],
+    ["Think in angles, send quaternions", "People think in roll, pitch, yaw. Angles are in <b>radians</b>: half a turn is pi, about 3.14. <code>quaternion_from_euler</code> is a helper, for example from <code>tf_transformations</code>.", "q = quaternion_from_euler(0.0, 0.0, 1.57)   # yaw: a quarter turn left"],
     ["Find out what is wrong", "Work in order: what exactly is asked for, do the frames exist, and are their times right?", "ros2 run tf2_ros tf2_echo map camera\nros2 run tf2_ros tf2_monitor map camera\nros2 run tf2_tools view_frames"],
   ],
   diagram: { n: [["e","roll, pitch, yaw",100,60,"data"],["f","quaternion_from_euler",320,60,"tool"],["q","x, y, z, w",530,60,"node"]], e: [["e","f","radians"],["f","q",""]] },
@@ -422,7 +422,7 @@ LEVELS.push(
     { ask: "Write 'no rotation'. The three others are 0. What is w?", code: "t.transform.rotation.w = ____", ok: [/^1(\.0*)?$/], ans: "1.0", hint: "Not zero" },
     { ask: "Turn the sled a quarter turn left around the upright axis. Radians, two decimals.", code: "q = quaternion_from_euler(0.0, 0.0, ____)", ok: [/^1\.57\d*$/, /^(math\.)?pi ?\/ ?2(\.0)?$/], ans: "1.57", hint: "Half of pi" },
     { ask: "Check how late the transforms between map and camera are.", ok: [/^ros2 run tf2_ros tf2_monitor map camera$/], ans: "ros2 run tf2_ros tf2_monitor map camera", out: "RESULTS: for map to camera\nChain is: map -> odom -> base_link -> camera\nNet delay     avg = 0.00287347: max = 0.0167241", hint: "Like tf2_echo, but tf2_monitor" },
-    { ask: "Is the whole tree connected? Draw it.", ok: [/^ros2 run tf2_tools view_frames$/], ans: "ros2 run tf2_tools view_frames", out: "Listening to tf data for 5.0 seconds...\nGenerating graph in frames.pdf file...", hint: "From the Whiteout" },
+    { ask: "Is the whole tree connected? Draw it.", ok: [/^ros2 run tf2_tools view_frames$/], ans: "ros2 run tf2_tools view_frames", out: "Listening to tf data for 5.0 seconds...\nGenerating graph...\nExporting graph in frames_2026-12-17_08.40.00.pdf file...", hint: "From the Whiteout" },
   ],
   quiz: [
     ["Which quaternion means 'not turned'?", ["0, 0, 0, 0", "0, 0, 0, 1", "1, 1, 1, 1"], 1, "x, y, z are zero and w is one."],

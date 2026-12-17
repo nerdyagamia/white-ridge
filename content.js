@@ -27,7 +27,7 @@ const LEVELS = [
   diagram: { n: [["t","New terminal",90,60,"tool"],["s","setup.bash",300,60,"data"],["r","ros2 commands work",510,60,"node"]], e: [["t","s","source"],["s","r","adds paths"]] },
   tasks: [
     { ask: "Source the ROS 2 Jazzy setup file.", ok: [/^(source|\.) \/opt\/ros\/jazzy\/setup\.(ba)?sh$/], ans: "source /opt/ros/jazzy/setup.bash", out: "", hint: "source, then the path /opt/ros/jazzy/setup.bash" },
-    { ask: "Check that it worked: print the environment variables that mention ROS.", ok: [/^(printenv|env) ?\| ?grep (-i )?['"]?ros['"]?$/i], ans: "printenv | grep -i ROS", out: "ROS_VERSION=2\nROS_PYTHON_VERSION=3\nROS_DISTRO=jazzy", hint: "printenv, piped into grep -i ROS" },
+    { ask: "Check that it worked: print the environment variables that mention ROS.", ok: [/^(printenv|env) ?\| ?grep (-i ['"]?ros['"]?|-i ['"]?ROS['"]?|['"]?ROS_?['"]?)$/], ans: "printenv | grep -i ROS", out: "ROS_VERSION=2\nROS_PYTHON_VERSION=3\nROS_DISTRO=jazzy", hint: "printenv, piped into grep -i ROS" },
     { ask: "Make every new terminal source it: append the line to ~/.bashrc.", ok: [/^echo (["'])(source|\.) \/opt\/ros\/jazzy\/setup\.bash\1 ?>> ?(~|\$HOME)\/\.bashrc$/], ans: "echo \"source /opt/ros/jazzy/setup.bash\" >> ~/.bashrc", out: "", hint: "echo \"...\" >> ~/.bashrc   Two arrows add a line. One arrow would erase the file!" },
   ],
   quiz: [
@@ -95,8 +95,8 @@ const LEVELS = [
   tasks: [
     { ask: "List every topic that exists right now.", ok: [/^ros2 topic list( -t)?$/], ans: "ros2 topic list", out: "/parameter_events\n/rosout\n/turtle1/cmd_vel\n/turtle1/color_sensor\n/turtle1/pose", hint: "ros2 topic ..." },
     { ask: "Find out the type of /turtle1/cmd_vel, and how many nodes use it.", ok: [/^ros2 topic info (-v |--verbose )?\/turtle1\/cmd_vel( -v| --verbose)?$/], ans: "ros2 topic info /turtle1/cmd_vel", out: "Type: geometry_msgs/msg/Twist\nPublisher count: 1\nSubscription count: 1", hint: "ros2 topic info, then the topic's name" },
-    { ask: "Listen to the messages on /turtle1/cmd_vel.", ok: [/^ros2 topic echo \/turtle1\/cmd_vel$/], ans: "ros2 topic echo /turtle1/cmd_vel", out: "linear:\n  x: 2.0\n  y: 0.0\n  z: 0.0\nangular:\n  x: 0.0\n  y: 0.0\n  z: 0.0\n---", hint: "echo prints what passes by" },
-    { ask: "Publish one Twist yourself: forward 2.0, turning 1.8.", ok: [/^ros2 topic pub (--once|-1) \/turtle1\/cmd_vel geometry_msgs\/msg\/Twist (["'])\{ ?linear: \{ ?x: 2(\.0)?(, y: 0(\.0)?, z: 0(\.0)?)? ?\}, ?angular: \{ ?(x: 0(\.0)?, y: 0(\.0)?, )?z: 1\.8 ?\} ?\}\2$/], ans: "ros2 topic pub --once /turtle1/cmd_vel geometry_msgs/msg/Twist \"{linear: {x: 2.0}, angular: {z: 1.8}}\"", out: "publisher: beginning loop\npublishing #1: geometry_msgs.msg.Twist(linear=geometry_msgs.msg.Vector3(x=2.0, y=0.0, z=0.0), angular=geometry_msgs.msg.Vector3(x=0.0, y=0.0, z=1.8))", hint: "ros2 topic pub --once <topic> <type> \"{linear: {x: 2.0}, angular: {z: 1.8}}\"" },
+    { ask: "Listen to the messages on /turtle1/cmd_vel.", ok: [/^ros2 topic echo \/?turtle1\/cmd_vel$/], ans: "ros2 topic echo /turtle1/cmd_vel", out: "linear:\n  x: 2.0\n  y: 0.0\n  z: 0.0\nangular:\n  x: 0.0\n  y: 0.0\n  z: 0.0\n---", hint: "echo prints what passes by" },
+    { ask: "Publish one Twist yourself: forward 2.0, turning 1.8.", ok: [/^ros2 topic pub (?:(?:--once|-1)(?: -w \d+)? )?\/turtle1\/cmd_vel geometry_msgs\/msg\/Twist (["'])\{ ?linear: \{ ?x: 2(\.0)?(, y: 0(\.0)?, z: 0(\.0)?)? ?\}, ?angular: \{ ?(x: 0(\.0)?, y: 0(\.0)?, )?z: 1\.8 ?\} ?\}\1(?: (?:--once|-1))?$/], shape: / (--once|-1)( |$)/, ans: "ros2 topic pub --once /turtle1/cmd_vel geometry_msgs/msg/Twist \"{linear: {x: 2.0}, angular: {z: 1.8}}\"", out: "publisher: beginning loop\npublishing #1: geometry_msgs.msg.Twist(linear=geometry_msgs.msg.Vector3(x=2.0, y=0.0, z=0.0), angular=geometry_msgs.msg.Vector3(x=0.0, y=0.0, z=1.8))", hint: "ros2 topic pub --once <topic> <type> \"{linear: {x: 2.0}, angular: {z: 1.8}}\"" },
   ],
   quiz: [
     ["A publisher sends camera images. Nobody is subscribed. What happens?", ["It crashes", "It keeps publishing anyway", "It waits for a listener"], 1, "A publisher does not depend on its listeners."],
@@ -162,10 +162,10 @@ const LEVELS = [
   ],
   diagram: { n: [["y","turtlesim.yaml",100,60,"data"],["n","turtlesim",310,60,"node"],["c","ros2 param set",520,60,"tool"]], e: [["y","n","load"],["c","n","change live"]] },
   tasks: [
-    { ask: "List the parameters of all running nodes.", ok: [/^ros2 param list( \/turtlesim)?$/], ans: "ros2 param list", out: "/turtlesim:\n  background_b\n  background_g\n  background_r\n  holonomic\n  use_sim_time\n  ...", hint: "ros2 param ..." },
-    { ask: "Read background_g from /turtlesim.", ok: [/^ros2 param get \/turtlesim background_g$/], ans: "ros2 param get /turtlesim background_g", out: "Integer value is: 86", hint: "ros2 param get <node> <name>" },
-    { ask: "Set background_r to 150 while it runs.", ok: [/^ros2 param set \/turtlesim background_r 150$/], ans: "ros2 param set /turtlesim background_r 150", out: "Set parameter successful", hint: "ros2 param set <node> <name> <value>" },
-    { ask: "Save all of /turtlesim's settings to turtlesim.yaml.", ok: [/^ros2 param dump \/turtlesim ?> ?(\.\/)?turtlesim\.yaml$/], ans: "ros2 param dump /turtlesim > turtlesim.yaml", out: "", hint: "ros2 param dump <node> > <file>" },
+    { ask: "List the parameters of all running nodes.", ok: [/^ros2 param list( \/?turtlesim)?$/], ans: "ros2 param list", out: "/turtlesim:\n  background_b\n  background_g\n  background_r\n  holonomic\n  use_sim_time\n  ...", hint: "ros2 param ..." },
+    { ask: "Read background_g from /turtlesim.", ok: [/^ros2 param get \/?turtlesim background_g$/], ans: "ros2 param get /turtlesim background_g", out: "Integer value is: 86", hint: "ros2 param get <node> <name>" },
+    { ask: "Set background_r to 150 while it runs.", ok: [/^ros2 param set \/?turtlesim background_r 150$/], ans: "ros2 param set /turtlesim background_r 150", out: "Set parameter successful", hint: "ros2 param set <node> <name> <value>" },
+    { ask: "Save all of /turtlesim's settings to turtlesim.yaml.", ok: [/^ros2 param dump \/?turtlesim ?> ?(\.\/)?turtlesim\.yaml$/], ans: "ros2 param dump /turtlesim > turtlesim.yaml", out: "", hint: "ros2 param dump <node> > <file>" },
   ],
   quiz: [
     ["You set a parameter, then restart the node normally. What is its value?", ["Your new value", "The default again"], 1, "Dump it to a file if you want to keep it."],
@@ -200,7 +200,7 @@ const LEVELS = [
   tasks: [
     { ask: "List the available actions.", ok: [/^ros2 action list( -t)?$/], ans: "ros2 action list", out: "/turtle1/rotate_absolute", hint: "ros2 action ..." },
     { ask: "See which nodes serve and use /turtle1/rotate_absolute.", ok: [/^ros2 action info \/turtle1\/rotate_absolute( -t)?$/], ans: "ros2 action info /turtle1/rotate_absolute", out: "Action: /turtle1/rotate_absolute\nAction clients: 1\n    /teleop_turtle\nAction servers: 1\n    /turtlesim", hint: "ros2 action info <name>" },
-    { ask: "Turn the turtle to theta 1.57 and watch the feedback. Type: turtlesim/action/RotateAbsolute", ok: [/^ros2 action send_goal (--feedback |-f )?\/turtle1\/rotate_absolute turtlesim\/action\/RotateAbsolute (["'])\{ ?theta: 1\.57 ?\}\2( --feedback| -f)?$/], ans: "ros2 action send_goal /turtle1/rotate_absolute turtlesim/action/RotateAbsolute \"{theta: 1.57}\" --feedback", out: "Waiting for an action server to become available...\nSending goal:\n   theta: 1.57\n\nGoal accepted with ID: e6092c831f994afda92f0086f220da27\n\nFeedback:\n  remaining: -1.5700000524520874\n...\nResult:\n  delta: 1.568000316619873\n\nGoal finished with status: SUCCEEDED", hint: "ros2 action send_goal <name> <type> \"{theta: 1.57}\" --feedback" },
+    { ask: "Turn the turtle to theta 1.57 and watch the feedback. Type: turtlesim/action/RotateAbsolute", ok: [/^ros2 action send_goal (--feedback |-f )?\/turtle1\/rotate_absolute turtlesim\/action\/RotateAbsolute (["'])\{ ?theta: 1\.57 ?\}\2( --feedback| -f)?$/], ans: "ros2 action send_goal /turtle1/rotate_absolute turtlesim/action/RotateAbsolute \"{theta: 1.57}\" --feedback", out: "Waiting for an action server to become available...\nSending goal:\n   theta: 1.57\n\nGoal accepted with ID: e6092c831f994afda92f0086f220da27\n\nFeedback:\n  remaining: 1.5700000524520874\n...\nResult:\n  delta: -1.568000316619873\n\nGoal finished with status: SUCCEEDED", hint: "ros2 action send_goal <name> <type> \"{theta: 1.57}\" --feedback" },
   ],
   quiz: [
     ["'Drive to the door, tell me how far you are, and let me stop you.' What is this?", ["Topic", "Service", "Action"], 2, "Long, with feedback, and it can be cancelled."],
@@ -225,14 +225,14 @@ const LEVELS = [
     ["Retie my rope. Compare with where I was last week.", true, "Last week he could not tie this knot in the dark. He ties it in the dark."],
     ["Hide everything I am good at.", false, "He climbs smaller for an hour. It does not make them kinder."] ] },
   learn: [
-    ["Record what happened", "A <b>bag</b> is a recording of topics. Everything that passed by is saved with its time, so you can look at it later.", "ros2 bag record -o my_climb /turtle1/cmd_vel"],
+    ["Record what happened", "A <b>bag</b> is a recording of topics. Everything that passed by is saved with its time, so you can look at it later.", "ros2 bag record -o my_climb --topics /turtle1/cmd_vel"],
     ["Look inside", "How long it is, which topics it holds, how many messages.", "ros2 bag info my_climb"],
     ["Play it again", "Playing a bag publishes the same messages with the same timing, as if the robot were there. You can test new code on yesterday's data.", "ros2 bag play my_climb"],
     ["Only topics you pick", "Recording everything (<code>-a</code>) fills the disk quickly, above all with cameras. Choose what you need."],
   ],
   diagram: { n: [["t","/turtle1/cmd_vel",110,60,"data"],["b","bag: my_climb",310,60,"tool"],["r","turtlesim",510,60,"node"]], e: [["t","b","record"],["b","r","play"]] },
   tasks: [
-    { ask: "Record /turtle1/cmd_vel into a bag named my_climb.", ok: [/^ros2 bag record (-o|--output) my_climb (--topics )?\/turtle1\/cmd_vel$/, /^ros2 bag record (--topics )?\/turtle1\/cmd_vel (-o|--output) my_climb$/], ans: "ros2 bag record -o my_climb /turtle1/cmd_vel", out: "[INFO] [rosbag2_recorder]: Subscribed to topic '/turtle1/cmd_vel'\n[INFO] [rosbag2_recorder]: Recording...\n^C", hint: "ros2 bag record -o <name> <topic>" },
+    { ask: "Record /turtle1/cmd_vel into a bag named my_climb.", ok: [/^ros2 bag record (-o|--output) my_climb (--topics )?\/turtle1\/cmd_vel$/, /^ros2 bag record (--topics )?\/turtle1\/cmd_vel (-o|--output) my_climb$/], ans: "ros2 bag record -o my_climb --topics /turtle1/cmd_vel", out: "[INFO] [rosbag2_recorder]: Subscribed to topic '/turtle1/cmd_vel'\n[INFO] [rosbag2_recorder]: Recording...\n^C", hint: "ros2 bag record -o <name> --topics <topic>" },
     { ask: "Look at what the bag contains.", ok: [/^ros2 bag info (\.\/)?my_climb\/?$/], ans: "ros2 bag info my_climb", out: "Files:             my_climb_0.mcap\nStorage id:        mcap\nDuration:          48.47s\nMessages:          9\nTopic information: Topic: /turtle1/cmd_vel | Type: geometry_msgs/msg/Twist | Count: 9 | Serialization Format: cdr", hint: "ros2 bag info <name>" },
     { ask: "Play it back.", ok: [/^ros2 bag play (\.\/)?my_climb\/?$/], ans: "ros2 bag play my_climb", out: "[INFO] [rosbag2_player]: Playback until timestamp: -1\n(the turtle walks yesterday's path again)", hint: "ros2 bag play <name>" },
   ],
@@ -412,14 +412,14 @@ const LEVELS = [
   learn: [
     ["Make your own words", "Sometimes no ready-made message says what you need. You can define your own <b>interface</b>: each line is a type and a name.", "# msg/Sphere.msg\ngeometry_msgs/Point center\nfloat64 radius"],
     ["Services and actions too", "<code>.srv</code> has two parts and <code>.action</code> has three. They are split by <code>---</code>.", "# srv/AddThreeInts.srv\nint64 a\nint64 b\nint64 c\n---\nint64 sum"],
-    ["They need a CMake package", "Interfaces must live in an <code>ament_cmake</code> package, even if all your nodes are Python. Keep them in a package of their own.", "rosidl_generate_interfaces(${PROJECT_NAME}\n  \"msg/Sphere.msg\"\n  \"srv/AddThreeInts.srv\"\n  DEPENDENCIES geometry_msgs\n)"],
+    ["They need a CMake package", "Interfaces must live in an <code>ament_cmake</code> package, even if all your nodes are Python. Keep them in a package of their own. Its <code>package.xml</code> also needs <code>&lt;member_of_group&gt;rosidl_interface_packages&lt;/member_of_group&gt;</code>.", "rosidl_generate_interfaces(${PROJECT_NAME}\n  \"msg/Sphere.msg\"\n  \"srv/AddThreeInts.srv\"\n  DEPENDENCIES geometry_msgs\n)"],
     ["Check it", "After building and sourcing, ask ROS to show it.", "ros2 interface show tutorial_interfaces/msg/Sphere"],
   ],
   diagram: { n: [["m","Sphere.msg",90,60,"data"],["g","rosidl",300,60,"tool"],["p","Python + C++ code",510,60,"node"]], e: [["m","g",""],["g","p","generates"]] },
   tasks: [
     { ask: "Split the request from the response in this .srv file.", code: "int64 a\nint64 b\nint64 c\n____\nint64 sum", ok: [/^---$/], ans: "---", hint: "Three of the same character" },
     { ask: "Give the sphere a radius: a 64-bit decimal number.", code: "geometry_msgs/Point center\n____ radius", ok: [/^float64$/], ans: "float64", hint: "float and the number of bits" },
-    { ask: "Generate the code in CMakeLists.txt.", code: "find_package(rosidl_default_generators REQUIRED)\n\n____(${PROJECT_NAME}\n  \"msg/Sphere.msg\"\n)", ok: [/^rosidl_generate_interfaces$/], ans: "rosidl_generate_interfaces", hint: "rosidl_generate_..." },
+    { ask: "Generate the code in CMakeLists.txt.", code: "find_package(geometry_msgs REQUIRED)\nfind_package(rosidl_default_generators REQUIRED)\n\n____(${PROJECT_NAME}\n  \"msg/Sphere.msg\"\n  DEPENDENCIES geometry_msgs\n)", ok: [/^rosidl_generate_interfaces$/], ans: "rosidl_generate_interfaces", hint: "rosidl_generate_..." },
     { ask: "Show the finished message Sphere from tutorial_interfaces.", ok: [/^ros2 interface show tutorial_interfaces\/msg\/Sphere$/], ans: "ros2 interface show tutorial_interfaces/msg/Sphere", out: "geometry_msgs/Point center\n\tfloat64 x\n\tfloat64 y\n\tfloat64 z\nfloat64 radius", hint: "ros2 interface show <package>/msg/<Name>" },
   ],
   quiz: [
@@ -481,7 +481,7 @@ const LEVELS = [
     ["Follow the rope in my mind: where I came from, where I stand, which way is up.", true, "From the first lamp to here. From here, one step up. It is enough to know."] ] },
   learn: [
     ["Where is everything?", "A robot has many points of view: the map, its body, its camera. Each is a <b>frame</b>. 'One metre ahead' means something different in each one."],
-    ["tf2 keeps the tree", "<b>tf2</b> stores how frames relate, as a <b>tree</b>: every frame has exactly one parent. Ask for any two frames and it works out the path between them."],
+    ["tf2 keeps the tree", "<b>tf2</b> stores how frames relate, as a <b>tree</b>: every frame has one parent, except the root at the top. Ask for any two frames and it works out the path between them."],
     ["Fixed links", "Something that never moves, such as a camera bolted to the robot, needs only a <b>static</b> transform.", "ros2 run tf2_ros static_transform_publisher --x 0 --y 0 --z 1 --frame-id world --child-frame-id camera"],
     ["Ask the tree", "Print one link live, or draw the whole tree as a PDF.", "ros2 run tf2_ros tf2_echo world camera\nros2 run tf2_tools view_frames"],
   ],
@@ -489,7 +489,7 @@ const LEVELS = [
   tasks: [
     { ask: "Publish a fixed link: the frame camera sits 1 metre above world.", ok: [/^ros2 run tf2_ros static_transform_publisher (?=.*--z 1(\.0)?( |$))(?=.*--frame-id world( |$))(?=.*--child-frame-id camera( |$)).*$/], shape: /^ros2 run tf2_ros static_transform_publisher( --(x|y|z|yaw|pitch|roll|qx|qy|qz|qw|frame-id|child-frame-id) [\w.-]+)+$/, ans: "ros2 run tf2_ros static_transform_publisher --z 1 --frame-id world --child-frame-id camera", out: "[INFO] [static_transform_publisher]: Spinning until stopped - publishing transform\ntranslation: ('0.000000', '0.000000', '1.000000')\nrotation: ('0.000000', '0.000000', '0.000000', '1.000000')\nfrom 'world' to 'camera'", hint: "... static_transform_publisher --z 1 --frame-id <parent> --child-frame-id <child>" },
     { ask: "Print the transform between world and camera.", ok: [/^ros2 run tf2_ros tf2_echo world camera$/], ans: "ros2 run tf2_ros tf2_echo world camera", out: "At time 0.0\n- Translation: [0.000, 0.000, 1.000]\n- Rotation: in Quaternion [0.000, 0.000, 0.000, 1.000]", hint: "ros2 run tf2_ros tf2_echo <from> <to>" },
-    { ask: "Draw the whole frame tree.", ok: [/^ros2 run tf2_tools view_frames$/], ans: "ros2 run tf2_tools view_frames", out: "Listening to tf data for 5.0 seconds...\nGenerating graph in frames.pdf file...", hint: "The package is tf2_tools" },
+    { ask: "Draw the whole frame tree.", ok: [/^ros2 run tf2_tools view_frames$/], ans: "ros2 run tf2_tools view_frames", out: "Listening to tf data for 5.0 seconds...\nGenerating graph...\nExporting graph in frames_2026-12-17_08.40.00.pdf file...", hint: "The package is tf2_tools" },
     { ask: "In Python: ask the buffer where camera is, seen from map.", code: "t = self.tf_buffer.____('map', 'camera', rclpy.time.Time())", ok: [/^lookup_transform$/], ans: "lookup_transform", hint: "lookup_..." },
   ],
   quiz: [
@@ -524,9 +524,9 @@ const LEVELS = [
   tasks: [
     { ask: "A wheel turns for ever. Which joint type?", code: "<joint name=\"wheel_joint\" type=\"____\">", ok: [/^continuous$/], ans: "continuous", hint: "It continues" },
     { ask: "Attach the wheel to the body.", code: "<joint name=\"wheel_joint\" type=\"continuous\">\n  <____ link=\"base_link\"/>\n  <child link=\"wheel\"/>\n</joint>", ok: [/^parent$/], ans: "parent", hint: "The opposite of child" },
-    { ask: "Open Gazebo with the world shapes.sdf.", ok: [/^gz sim (-r )?shapes\.sdf( -r)?$/], ans: "gz sim shapes.sdf", out: "(a window opens: a box, a ball, a cylinder, and gravity)", hint: "gz sim <world>" },
+    { ask: "Open Gazebo with the world shapes.sdf.", ok: [/^gz sim (-r )?shapes\.sdf( -r)?$/], ans: "gz sim shapes.sdf", out: "(a window opens with simple shapes; press play to start the physics)", hint: "gz sim <world>" },
     { ask: "Bridge /cmd_vel from ROS to Gazebo. Types: geometry_msgs/msg/Twist and gz.msgs.Twist", ok: [/^ros2 run ros_gz_bridge parameter_bridge (["']?)\/cmd_vel@geometry_msgs\/msg\/Twist[\]@]gz\.msgs\.Twist\1$/], ans: "ros2 run ros_gz_bridge parameter_bridge /cmd_vel@geometry_msgs/msg/Twist]gz.msgs.Twist", out: "[INFO] [ros_gz_bridge]: Creating ROS->GZ Bridge: [/cmd_vel (geometry_msgs/msg/Twist) -> /cmd_vel (gz.msgs.Twist)] (Lazy 0)", hint: "/cmd_vel@<ROS type>]<Gazebo type>" },
-    { ask: "One last step. Send the robot forward, once, at 0.5.", ok: [/^ros2 topic pub (--once|-1) \/cmd_vel geometry_msgs\/msg\/Twist (["'])\{ ?linear: \{ ?x: 0\.5(, y: 0(\.0)?, z: 0(\.0)?)? ?\}.*\}\2$/], ans: "ros2 topic pub --once /cmd_vel geometry_msgs/msg/Twist \"{linear: {x: 0.5}}\"", out: "publishing #1: geometry_msgs.msg.Twist(linear=geometry_msgs.msg.Vector3(x=0.5, y=0.0, z=0.0), ...)\n\n(it moves)", hint: "You did this at Paper Snow: ros2 topic pub --once <topic> <type> \"{linear: {x: 0.5}}\"" },
+    { ask: "One last step. Your robot is in the world now. Send it forward, once, at 0.5.", ok: [/^ros2 topic pub (--once|-1) \/cmd_vel geometry_msgs\/msg\/Twist (["'])\{ ?linear: \{ ?x: 0\.5(, y: 0(\.0)?, z: 0(\.0)?)? ?\}.*\}\2$/], ans: "ros2 topic pub --once /cmd_vel geometry_msgs/msg/Twist \"{linear: {x: 0.5}}\"", out: "publishing #1: geometry_msgs.msg.Twist(linear=geometry_msgs.msg.Vector3(x=0.5, y=0.0, z=0.0), ...)\n\n(it moves)", hint: "You did this at Paper Snow: ros2 topic pub --once <topic> <type> \"{linear: {x: 0.5}}\"" },
   ],
   quiz: [
     ["In a URDF, what connects two links?", ["A joint", "A topic", "A bag"], 0, "Links are parts, joints are how they move."],
