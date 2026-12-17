@@ -29,3 +29,9 @@ Start it with `./white-ridge.sh`, or open `index.html`.
 Progress is saved in the browser. "Start over" is at the bottom of the journal.
 
 The characters, places and story are original. ROS is a trademark of Open Robotics; this is an unofficial learning project.
+
+## Author and copyright
+
+Created by **Mahmoud Agamia**. More projects: https://github.com/nerdyagamia
+
+© 2026 Mahmoud Agamia. All rights reserved. You may play it, read it and link to it. You may not copy, publish or change it without written permission. See [LICENSE](LICENSE).

@@ -40,7 +40,7 @@ function show(node, where, h, r = level === null ? null : peak(level)) {
   off.splice(0).forEach((f) => { try { f(); } catch (e) { console.error(e); } });
   keys = null; app.replaceChildren(node); app.scrollTop = 0; Sky.to(h, r ?? undefined);
   $("#bar").hidden = !where; if (where) $("#where").innerHTML = where;
-  const inLevel = level !== null; $("#steps").hidden = $("#warm").hidden = !inLevel;
+  const inLevel = level !== null; document.body.classList.toggle("credited", !inLevel); $("#steps").hidden = $("#warm").hidden = !inLevel;
   if (inLevel) $("#steps").innerHTML = ORDER.slice(0, 4).map((s, i) => `<i class="${i <= ORDER.indexOf(stage) ? "on" : ""}"></i>`).join("");
   if (TEST) testBar();
   drawWarm();
@@ -184,7 +184,7 @@ const hgt = (x = 0) => (level - START[peak(level)] + x) / SIZE[peak(level)];
 
 /* Keep both faces above the text box, however tall it gets */
 function frameActors(n, box) {
-  const fit = () => { if (!n.isConnected) return; const top = n.clientHeight - box.offsetTop, room = box.offsetTop - 70, a = Math.max(190, Math.min(700, room / .66)); n.style.setProperty("--ah", a + "px"); n.style.setProperty("--ab", Math.max(0, top - a * .34) + "px"); };
+  const fit = () => { if (!n.isConnected) return; const top = n.clientHeight - box.offsetTop, room = box.offsetTop - 70, a = Math.max(190, Math.min(700, room / .66, n.clientWidth * .66)); n.style.setProperty("--ah", a + "px"); n.style.setProperty("--ab", Math.max(0, top - a * .34) + "px"); };
   new ResizeObserver(fit).observe(box); new ResizeObserver(fit).observe(n);
 }
 /* Two characters and a text box, one line at a time */
