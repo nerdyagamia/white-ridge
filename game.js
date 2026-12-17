@@ -1,5 +1,5 @@
 "use strict";
-const $ = (s, r = document) => r.querySelector(s), app = $("#app"), TEST = new URLSearchParams(location.search).has("test"), FROM = 8, KEY = TEST ? "white-ridge-test" : "white-ridge-1";   // test mode: every camp is open, with its own save
+const $ = (s, r = document) => r.querySelector(s), app = $("#app"), TEST = new URLSearchParams(location.search).has("test"), KEY = "white-ridge-1";   // TEST: the separate test app. Everything open, nothing saved
 const el = (html) => { const t = document.createElement("template"); t.innerHTML = html.trim(); return t.content.firstElementChild; };
 const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -9,13 +9,13 @@ const MOUNTAINS = ["White Ridge", "Black Crown", "Twin Spire"], peak = (i) => Ma
 const ORDER = ["story", "learn", "climb", "face", "done"];
 
 /* ---------- saved progress ---------- */
-const fresh = () => (TEST ? { done: FROM, at: { i: FROM, stage: "story" } } : { done: 0, at: null });
+const fresh = () => ({ done: TEST ? LEVELS.length : 0, at: null });
 let S = fresh();          // done = levels finished, at = {i, stage} to resume
-try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch { /* a broken save starts fresh */ }
+if (!TEST) try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch { /* a broken save starts fresh */ }
 S.done = Math.min(N, Math.max(0, S.done | 0));
 if (!S.at || !LEVELS[S.at.i] || S.at.i > S.done || !ORDER.includes(S.at.stage)) S.at = null;
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* private window: play without saving */ } };
-let warm = 100, level = null, stage = null, keys = null;
+const save = () => { if (!TEST) try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* private window: play without saving */ } };
+let cur = null, warm = 100, level = null, stage = null, keys = null;
 
 /* ---------- sky: night at the bottom of the mountain, sunrise at the top ---------- */
 const sky = $("#sky"), g = sky.getContext("2d");
@@ -71,20 +71,22 @@ $("#sound").onclick = (e) => {
 function show(node, where, h, r = level === null ? range : peak(level)) {
   if (r !== range) { range = r; height = h; }
   keys = null; app.replaceChildren(node); app.scrollTop = 0; want = h; if (calm) { height = h; paint(); }
-  $("#bar").hidden = !where; if (where) $("#where").innerHTML = where + (TEST ? "<small>Test mode</small>" : "");
+  $("#bar").hidden = !where; if (where) $("#where").innerHTML = where;
   const inLevel = level !== null; $("#steps").hidden = $("#warm").hidden = !inLevel;
   if (inLevel) $("#steps").innerHTML = ORDER.slice(0, 4).map((s, i) => `<i class="${i <= ORDER.indexOf(stage) ? "on" : ""}"></i>`).join("");
+  if (TEST) testBar();
   drawWarm();
 }
 const drawWarm = () => { $("#warm b").style.width = warm + "%"; };
 /* Wrong turns cost warmth. At zero: rest, warm up, carry on from the same place. */
 function chill(n) {
+  if (TEST) return false;
   warm = Math.max(0, warm - n); drawWarm();
   if (warm > 0) return false;
   warm = 100; drawWarm(); return true;
 }
 const REST = " You are freezing, so you stop, melt some snow and get warm again. Nothing is lost.";
-const lv = () => LEVELS[level], head = () => `${lv().camp}<small>${lv().alt} m</small>`;
+const lv = () => LEVELS[level], head = () => `${TEST ? level + 1 + ". " : ""}${lv().camp}<small>${lv().alt} m</small>`;
 const foeColor = (i) => FOE[peak(i)][Math.min(3, Math.floor(part(i) * 4))];
 const who = (id) => (typeof CAST === "object" && CAST[id]) || null, art = (id, m) => (who(id) ? castArt(id, m) : "");
 document.addEventListener("keydown", (e) => {
@@ -95,8 +97,6 @@ document.addEventListener("keydown", (e) => {
 const pickKey = (box) => (e) => { const b = box.querySelectorAll("button")[+e.key - 1]; if (b && !b.disabled) b.click(); };
 $("#toMap").onclick = () => map(); $("#toBook").onclick = () => book();
 
-const swap = () => { location.search = TEST ? "" : "?test"; };
-
 /* ---------- title ---------- */
 function title() {
   level = null;
@@ -104,7 +104,6 @@ function title() {
   const add = (t, f, c = "btn") => { const b = el(`<button class="${c}">${t}</button>`); b.onclick = f; row.append(b); return b; };
   if (S.at) add("Continue climbing", () => go(S.at.i, S.at.stage)); else if (!S.done) add("Start climbing", () => go(0, "story"));
   add("Open the map", () => map(), S.done && !S.at ? "btn" : "ghost");
-  add(TEST ? "Leave test mode" : "Test any level", swap, "ghost");
   show(n, "", S.done === N ? 1 : part(S.done), peak(Math.min(S.done, N - 1))); $("button", row).focus({ preventScroll: true });
 }
 
@@ -112,6 +111,7 @@ function title() {
 const PATHS = [[[118, 640], [236, 618], [356, 592], [296, 544], [206, 508], [300, 466], [410, 452], [502, 418], [424, 376], [350, 336], [438, 296], [522, 262], [470, 212], [524, 160], [500, 92]],
   [[90, 650], [196, 628], [300, 604], [236, 556], [330, 520], [430, 540], [520, 500], [452, 448], [380, 400], [452, 356], [540, 320], [492, 268], [560, 226], [520, 176], [566, 124]]];
 function map(sel = Math.min(S.done, N - 1)) {
+  if (TEST) return menu();
   level = null; const M = peak(sel), base = M * PEAK, got = Math.min(PEAK, Math.max(0, S.done - base)), DARK = M > 0, PATH = M === 2 ? PATH3 : PATHS[M];
   const route = (a) => a.map((p, i) => (i ? "L" : "M") + p[0] + " " + p[1]).join(" "), now = Math.min(got, PEAK - 1);
   const n = el(`<div class="map"><div class="mtn"><svg viewBox="0 0 900 700" preserveAspectRatio="xMidYMax meet">
@@ -129,35 +129,55 @@ function map(sel = Math.min(S.done, N - 1)) {
     <g class="camps"></g><g transform="translate(${PATH[now][0] + 25} ${PATH[now][1] + 12}) scale(1.35)">${MINI}</g>
     ${got === PEAK && !DARK ? `<path d="M500 78 V30" stroke="#2a1d19" stroke-width="4"/><path d="M502 30 L548 42 L502 56Z" fill="#c9472f"/>` : ""}</svg><div class="peaks"></div></div><aside class="side"></aside></div>`);
   const draw = (i) => {
-    const L = LEVELS[i], open = TEST || i <= S.done, done = i < S.done;
+    const L = LEVELS[i], open = i <= S.done, done = i < S.done;
     n.querySelectorAll(".camp").forEach((c, k) => c.classList.toggle("sel", k + base === i));
     const side = $(".side", n); side.style.setProperty("--foe", foeColor(i));
     side.innerHTML = `<div class="foe">${open && L.host && who(L.host) ? art(L.host, L.hostMood || "calm") : foeArt(L.art, foeColor(i))}</div><h2>${L.camp}</h2><div class="alt">${L.alt} m</div><dl><dt>Lesson</dt><dd>${L.topic}</dd><dt>In the way</dt><dd>${open ? L.foe : "Not seen yet"}</dd><dt>You gain</dt><dd>${L.gear}</dd></dl>${open ? "" : `<p>Reach ${LEVELS[S.done].camp} and finish it first.</p>`}<div class="foot"><div class="pack" aria-label="Your pack">${LEVELS.slice(base, Math.max(base, S.done)).slice(0, PEAK).map((x) => `<span>${x.gear}</span>`).join("") || "<p>Your pack is empty. That changes at the first camp.</p>"}</div>${M === 1 ? team() : ""}</div>`;
     if (open) {
-      const mid = S.at && S.at.i === i && !(TEST && S.at.stage === "story"), b = el(`<button class="btn">${mid ? "Continue" : done ? "Climb it again" : "Set out"}</button>`);
+      const mid = S.at && S.at.i === i, b = el(`<button class="btn">${mid ? "Continue" : done ? "Climb it again" : "Set out"}</button>`);
       b.onclick = () => go(i, mid ? S.at.stage : "story"); side.insertBefore(b, $(".foot", side));
     }
   };
   PATH.forEach((p, i) => {
-    const at = i + base, c = document.createElementNS("http://www.w3.org/2000/svg", "g"), st = at < S.done ? "done" : at === S.done ? "now" : TEST ? "free" : "lock";
+    const at = i + base, c = document.createElementNS("http://www.w3.org/2000/svg", "g"), st = at < S.done ? "done" : at === S.done ? "now" : "lock";
     c.setAttribute("class", "camp " + st); c.setAttribute("transform", `translate(${p[0]} ${p[1]})`); c.setAttribute("tabindex", "0"); c.setAttribute("role", "button");
     c.setAttribute("aria-label", `${LEVELS[at].camp}, ${LEVELS[at].topic}${st === "lock" ? ", locked" : ""}`); c.innerHTML = `<circle r="13"/><text y="4">${at + 1}</text>`;
     c.onclick = () => draw(at); c.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); draw(at); } }; $(".camps", n).append(c);
   });
   MOUNTAINS.forEach((t, m) => {
-    const shut = !TEST && S.done < m * PEAK, b = el(`<button class="ghost" aria-pressed="${m === M}" ${shut ? "disabled" : ""}>${t}${shut ? " (locked)" : ""}</button>`);
+    const shut = S.done < m * PEAK, b = el(`<button class="ghost" aria-pressed="${m === M}" ${shut ? "disabled" : ""}>${t}${shut ? " (locked)" : ""}</button>`);
     b.onclick = () => map(m === peak(Math.min(S.done, N - 1)) ? undefined : m * PEAK + (S.done < m * PEAK ? 0 : PEAK - 1)); $(".peaks", n).append(b);
   });
-  const t = el(`<button class="ghost">${TEST ? "Leave test mode" : "Test any level"}</button>`); t.onclick = swap; $(".peaks", n).append(t);
   draw(sel); show(n, `${MOUNTAINS[M]}<small>${got} of ${PEAK} camps passed</small>`, got / PEAK, M);
 }
 /* Who Sei has brought back on his rope */
 const team = () => `<div class="team" aria-label="On your rope">${["lux", "ines", "hale", "bram", "voss"].map((id) => { const i = LEVELS.findIndex((l) => l.saves && l.saves.includes(id)), ok = i >= 0 && i < S.done; return who(id) ? `<figure class="${ok ? "ok" : ""}">${art(id, ok ? "smile" : "calm")}<figcaption>${who(id).name}</figcaption></figure>` : ""; }).join("")}</div>`;
 
+/* ---------- test app: any part of any level, in any order ---------- */
+const PARTS = { story: "Story", learn: "Lesson", climb: "Terminal", face: "Face-off", done: "Ending" };
+const jump = (i, st) => { cur = level = null; go((i + N) % N, st); };
+function menu() {
+  cur = level = null;
+  const n = el(`<div class="lab">${MOUNTAINS.map((t, m) => `<section><h2>${t}</h2><p>${["ROS 2 beginner", "ROS 2 intermediate", "Gazebo"][m]}</p></section>`).join("")}</div>`), cols = n.querySelectorAll("section");
+  LEVELS.forEach((L, i) => {
+    const r = el(`<div class="lvl"><button class="open"><b>${i + 1}</b><span>${L.camp}<small>${L.foe} / ${L.topic}</small></span></button><div class="parts"></div></div>`);
+    $(".open", r).onclick = () => jump(i, "story");
+    for (const k in PARTS) { const b = el(`<button aria-label="Level ${i + 1}, ${PARTS[k]}">${PARTS[k]}</button>`); b.onclick = () => jump(i, k); $(".parts", r).append(b); }
+    cols[peak(i)].append(r);
+  });
+  show(n, "Ridge Test Lab<small>Pick any part of any level. Nothing is saved.</small>", 0, 0);
+}
+function testBar() {
+  const s = $("#steps"); $("#warm").hidden = true; s.hidden = cur === null; if (cur === null) return;
+  s.className = "parts"; s.removeAttribute("aria-hidden"); s.replaceChildren();
+  const i = cur, add = (t, f, on) => { const b = el(`<button ${on ? 'aria-current="true"' : ""}>${t}</button>`); b.onclick = f; s.append(b); };
+  add("Previous level", () => jump(i - 1, stage)); for (const k in PARTS) add(PARTS[k], () => jump(i, k), k === stage); add("Next level", () => jump(i + 1, stage));
+}
+
 /* ---------- level flow ---------- */
 function go(i, st) {
   if (level !== i) warm = 100;
-  level = i; stage = st;
+  cur = level = i; stage = st;
   if (st !== "done") S.at = { i, stage: st };
   save(); ({ story, learn, climb, face, done })[st]();
 }
@@ -278,7 +298,7 @@ function face() {
   frameActors(n, box); show(n, head(), hgt(.75)); ask();
 }
 function done() {
-  const first = level >= S.done; S.done = Math.max(S.done, level + 1);
+  const first = TEST || level >= S.done; S.done = Math.max(S.done, level + 1);
   S.at = S.done < N ? { i: S.done, stage: "story" } : null; save();
   const i = level, L = lv(), end = i === N - 1, top = !end && i % PEAK === PEAK - 1, m = peak(i);
   talkScene(L.end, () => {
@@ -295,11 +315,12 @@ function done() {
 
 /* ---------- journal: every command learned so far ---------- */
 function book() {
+  cur = null;
   level = null; const L = LEVELS.slice(0, S.done);
-  const n = el(`<div class="page"><div class="sheet book"><h2>Journal</h2><p class="lead">${L.length ? "What Sei wrote down, and the commands that go with it. They are the real ones, so you can use them in a terminal." : "Still empty. Finish Base Camp and the first page fills itself."}</p>${L.map((x) => `<section><h3>${x.topic}</h3><em>${x.note}</em><pre>${esc(x.tasks.map((t) => (t.code ? t.code.replace("____", t.ans) : t.ans)).join("\n"))}</pre><div class="links"><a href="${x.doc}" target="_blank" rel="noopener">Official tutorial</a></div></section>`).join("")}<div class="foot"><button class="btn">Back to the map</button><button class="ghost">Start over</button></div></div></div>`);
+  const n = el(`<div class="page"><div class="sheet book"><h2>Journal</h2><p class="lead">${L.length ? "What Sei wrote down, and the commands that go with it. They are the real ones, so you can use them in a terminal." : "Still empty. Finish Base Camp and the first page fills itself."}</p>${L.map((x) => `<section><h3>${x.topic}</h3><em>${x.note}</em><pre>${esc(x.tasks.map((t) => (t.code ? t.code.replace("____", t.ans) : t.ans)).join("\n"))}</pre><div class="links"><a href="${x.doc}" target="_blank" rel="noopener">Official tutorial</a></div></section>`).join("")}<div class="foot"><button class="btn">${TEST ? "All levels" : "Back to the map"}</button>${TEST ? "" : `<button class="ghost">Start over</button>`}</div></div></div>`);
   $(".foot .btn", n).onclick = () => map();
-  const r = $(".foot .ghost", n); r.onclick = () => { if (r.dataset.sure) { S = fresh(); save(); title(); } else { r.dataset.sure = 1; r.textContent = "Erase all progress? Click again"; } };
+  const r = $(".foot .ghost", n); if (r) r.onclick = () => { if (r.dataset.sure) { S = fresh(); save(); title(); } else { r.dataset.sure = 1; r.textContent = "Erase all progress? Click again"; } };
   show(n, `Journal<small>${S.done} of ${N} pages</small>`, S.done === N ? 1 : part(S.done), peak(Math.min(S.done, N - 1)));
 }
 
-range = peak(Math.min(S.done, N - 1)); height = want = S.done === N ? 1 : part(S.done); resize(); TEST ? map(Math.min(S.done, N - 1)) : title(); if (!calm) requestAnimationFrame(frame);
+range = peak(Math.min(S.done, N - 1)); height = want = S.done === N ? 1 : part(S.done); resize(); if (TEST) { document.title = "Ridge Test Lab"; $("#toMap").textContent = "All levels"; menu(); } else title(); if (!calm) requestAnimationFrame(frame);

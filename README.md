@@ -10,7 +10,7 @@ It runs offline in a browser and needs no ROS installation: the terminal in the 
 
 Start it with `./white-ridge.sh`, or open `index.html`.
 
-`./white-ridge.sh test`, or "Test any level" in the game, opens every camp, with its own save.
+`./white-ridge.sh test` opens the test app: jump to any part of any level, nothing is locked or saved.
 
 | File | What is in it |
 |---|---|
