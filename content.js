@@ -367,7 +367,7 @@ const LEVELS = [
   doc: LIB + "Writing-A-Simple-Py-Service-And-Client.html",
   story: [
     ["me", "", "A phone box at almost six thousand metres. It rings. It has been ringing for a year."],
-    ["mother", "hurt", "Sei? Your cousin is an engineer already. Your father doesn't say your name at dinner. We gave up so much."],
+    ["mother", "hurt", "Sei? Your cousin is an engineer already. Your grandfather doesn't say your name at dinner. We gave up so much."],
     ["sei", "hurt", "I know what you gave up. I carry it. It is the heaviest thing in the pack."],
     ["mother", "hurt", "Then why can't you just be what we asked for?"],
     ["foe", "", "Say something. Anything you say will be wrong."],

@@ -5,7 +5,7 @@ const CAST = {
   rook: { name: "Rook", color: "#b0a2ee" }, jun: { name: "Jun", color: "#e8a866" }, mother: { name: "Mother", color: "#9fcbe0" },
   yuna: { name: "Yuna", color: "#f5cf4a" }, voss: { name: "Voss", color: "#cfd8e2" }, lux: { name: "Lux", color: "#ff93cb" },
   hale: { name: "Hale", color: "#f58a55" }, bram: { name: "Bram", color: "#a3bd9d" }, ines: { name: "Ines", color: "#62d3c0" },
-  niko: { name: "Niko", color: "#86dd86" }, nikodark: { name: "Niko", color: "#b7d3c0" },
+  father: { name: "Father", color: "#f2c871" }, niko: { name: "Niko", color: "#86dd86" }, nikodark: { name: "Niko", color: "#b7d3c0" },
 };
 
 const castArt = (() => {
@@ -43,12 +43,12 @@ const castArt = (() => {
     if (m === "smile" && !o.openSmile) return p(`M${x - 22 * sx} 233 Q${x} 213 ${x + 22 * sx} 233`, "none", INK, 5)
       + (o.lash ? p(`M${x + s * 21} 231 l${s * 10} -6 M${x + s * 16} 225 l${s * 8} -8`, "none", INK, 3) : "");
     const open = (o.open || .92) * { calm: 1, hurt: .9, firm: .86, smile: .88 }[m], shape = "M-24 2 Q-8 -19 12 -15 Q22 -12 25 0 Q18 17 2 19 Q-15 17 -24 2Z", k = `${id}e${s < 0 ? "l" : "r"}`;
-    return `<g transform="translate(${x} 228) scale(${s * sx} ${open})">${f(shape, "#f4f7fa")}<clipPath id="${k}">${f(shape, "#fff")}</clipPath><g clip-path="url(#${k})">
+    return `<g class="lv-eye" data-x="${x}"><g transform="translate(${x} 228) scale(${s * sx} ${open})">${f(shape, `url(#${id}ew)`)}<clipPath id="${k}">${f(shape, "#fff")}</clipPath><g clip-path="url(#${k})"><g class="lv-iris" data-f="${s}">
       <ellipse cx="${1 + gx}" cy="${1 + dy}" rx="12" ry="16.5" fill="${dark}"/><ellipse cx="${1 + gx}" cy="${8 + dy}" rx="8.5" ry="8.5" fill="${light}"/><ellipse cx="${1 + gx}" cy="${dy}" rx="5.2" ry="7.6" fill="${INK}"/>
-      ${f("M-26 -22 H28 V-7 Q4 -15 -26 2Z", "#23303f", 'opacity=".45"')}</g>
-      ${o.dull ? "" : `<ellipse cx="${gx + s * -4}" cy="${-5 + dy}" rx="3.6" ry="4.6" fill="#fff"/>`}${c(gx + s * 6, 9 + dy, 2, "#fff", 'opacity=".8"')}
+      ${p(`M${1 + gx} ${dy - 3} l-6 13 M${1 + gx} ${dy - 3} l0 17 M${1 + gx} ${dy - 3} l6 13`, "none", light, 1, 'opacity=".55"')}${o.dull ? "" : `<ellipse cx="${gx + s * -4}" cy="${-5 + dy}" rx="3.8" ry="4.8" fill="#fff"/>`}${c(gx + s * 6, 9 + dy, 2, "#fff", 'opacity=".8"')}</g>
+      ${f("M-26 -22 H28 V-7 Q4 -15 -26 2Z", "#1b2634", 'opacity=".48"')}${o.wet ? f("M-24 8 Q0 24 24 6 L22 22 H-22Z", "#e8f7fd", 'opacity=".8"') : ""}</g>
       ${f("M-26 5 Q-9 -20 12 -17 Q23 -14 29 -3 L33 -5 Q27 -21 10 -22 Q-12 -23 -26 5Z", INK)}${o.lash ? p("M27 -6 l11 -8 M21 -14 l9 -10", "none", INK, 3.4) : ""}
-      ${p("M-12 19 Q3 23 17 14", "none", INK, 1.6)}${p("M-13 -27 Q4 -32 22 -24", "none", o.skin[3], 1.6)}</g>`;
+      ${p("M-12 19 Q3 23 17 14", "none", INK, 1.6)}${p("M-13 -27 Q4 -32 22 -24", "none", o.skin[3], 1.6)}</g></g>`;
   }
   const glasses = (shape, col, lens = "#cfe8f2", op = .18) => `<g fill="${lens}" fill-opacity="${op}" stroke="${col}" stroke-width="4.5">${shape}</g>`;
   const braid = (x, y, n, a, b) => Array.from({ length: n }, (_, i) => { const yy = y + i * 25, w = 19 - i * .9, xx = x - i * 2.2;
@@ -106,12 +106,28 @@ const castArt = (() => {
         + p("M130 140 q12 -14 22 0 M160 104 q14 -16 26 2 M204 92 q16 -12 26 4 M240 118 q14 -10 20 6 M176 148 q10 -12 20 0 M212 132 q12 -12 22 2 M146 124 q8 -8 16 0", "none", "#c3854a", 4),
     },
     mother: {
-      skin: SKIN.fair, bare: 150, face: "soft", iris: ["#27485c", "#6fb1c8"], brow: "#3a2a23", bw: 4.4, w: 150, grad: ["#8d6675", "#533a48"], open: .8, bags: 1,
-      behind: () => p("M114 220 Q98 112 164 80 Q236 56 282 104 Q306 150 288 232 Q284 268 268 286 H132 Q116 262 114 220Z", "#2a1d19") + p("M252 268 Q306 262 312 318 Q312 356 288 388 Q276 362 262 350 Q240 320 252 268Z", "#4a372d") + p("M276 292 Q290 282 306 288", "none", INK, 15) + p("M276 292 Q290 282 306 288", "none", "#9fcbe0", 9),
-      clothes: () => p("M166 352 L136 384 L186 436 L200 404 L214 436 L264 384 L234 352 Q200 392 166 352Z", "#f2ede4", INK, 3.4) + p("M118 388 Q150 440 186 520 M282 388 Q250 440 214 520", "none", INK, 4) + f("M134 394 L188 438 L200 406 L212 438 L266 394 L216 516 H184Z", "#e4dccf") + p("M134 392 Q160 440 186 520 M266 392 Q240 440 214 520", "none", "#b48a98", 9) + [460, 496].map(y => c(226 + (496 - y) * .4, y, 5, "#f2ede4", `stroke="${INK}" stroke-width="2"`)).join("")
-        + p("M88 430 v60 M104 424 v76 M120 430 v80 M312 430 v60 M296 424 v76 M280 430 v80", "none", "#6d4d5a", 3),
-      marks: s => p("M134 240 l-7 -3 M134 246 l-6 3 M266 240 l7 -3 M266 246 l6 3 M180 274 Q173 284 175 294 M220 274 Q227 284 225 294", "none", s[3], 2),
-      hair: () => p("M212 86 Q138 70 114 134 Q102 182 114 240 Q126 226 130 202 Q144 196 168 176 Q198 156 212 122 Q228 160 254 178 Q268 190 272 206 Q276 228 286 240 Q300 182 286 134 Q268 78 212 86Z", "#4a372d") + p("M214 88 Q252 92 266 130 Q276 160 276 194 Q258 144 222 112Z", "#dfe3e6", INK, 1.6) + p("M196 94 Q150 98 130 148 M200 110 Q168 138 134 170 M120 200 Q116 176 122 152", "none", "#86695a", 3.6) + p("M128 204 Q118 244 126 282", "none", "#4a372d", 4),
+      skin: SKIN.fair, bare: 150, face: "soft", iris: ["#27485c", "#6fb1c8"], brow: "#3a2a23", bw: 4.4, w: 150, grad: ["#9a7081", "#4b3341"], open: .84, bags: 1,
+      behind: () => p("M114 220 Q98 112 164 80 Q236 56 282 104 Q306 150 288 232 Q284 268 268 286 H132 Q116 262 114 220Z", "#2a1d19") + lock([118, 226, 92, 1.75, 20, 1, .8, 1], "#2a1d19") + p("M252 268 Q306 262 312 318 Q312 356 288 388 Q276 362 262 350 Q240 320 252 268Z", "#4a372d") + p("M266 280 Q296 290 300 330 Q300 354 290 374 M262 300 Q280 316 284 350", "none", "#7a5d4e", 3) + lock([290, 372, 34, 1.5, 16, 1, 1.2, 2], "#4a372d", `stroke="${INK}" stroke-width="2"`) + p("M276 292 Q290 282 306 288", "none", INK, 15) + p("M276 292 Q290 282 306 288", "none", "#9fcbe0", 9),
+      clothes: () => p("M166 352 L136 384 L186 436 L200 404 L214 436 L264 384 L234 352 Q200 392 166 352Z", "#f2ede4", INK, 3.4) + p("M118 388 Q150 440 186 520 M282 388 Q250 440 214 520", "none", INK, 4) + f("M134 394 L188 438 L200 406 L212 438 L266 394 L216 516 H184Z", "#e4dccf") + p("M200 412 V516", "none", "#b9ab98", 2.4) + [446, 476, 504].map(y => c(200, y, 4, "#b48a98", `stroke="${INK}" stroke-width="1.6"`)).join("")
+        + p("M134 392 Q160 440 186 520 M266 392 Q240 440 214 520", "none", "#c79dac", 9) + p("M134 392 Q160 440 186 520 M266 392 Q240 440 214 520", "none", "#8d6675", 2, 'stroke-dasharray="4 5"')
+        + Array.from({ length: 5 }, (_, i) => [0, 1, 2, 3, 4, 5].map(k => `M${78 + i * 17} ${420 + i * 5 - i * i * 2 + k * 17} l5 6 l5 -6 M${322 - i * 17} ${420 + i * 5 - i * i * 2 + k * 17} l-5 6 l-5 -6`).join(" ")).map(q => p(q, "none", "#6d4d5a", 2.2, 'opacity=".65"')).join(""),
+      marks: (s, m) => p("M134 240 l-8 -3 M134 246 l-7 3 M266 240 l8 -3 M266 246 l7 3 M180 274 Q173 284 175 294 M220 274 Q227 284 225 294", "none", s[3], 2) + p("M150 258 Q162 264 174 258 M226 258 Q238 264 250 258", "none", s[3], 1.6, 'opacity=".5"') + (m === "hurt" ? p("M186 188 Q192 182 190 174 M214 188 Q208 182 210 174", "none", s[3], 1.8, 'opacity=".7"') : "") + p("M193 280 Q200 284 207 280", "none", "#fff", 2, 'opacity=".4"'),
+      hair: () => p("M212 86 Q138 70 114 134 Q102 182 114 240 Q126 226 130 202 Q144 196 168 176 Q198 156 212 122 Q228 160 254 178 Q268 190 272 206 Q276 228 286 240 Q300 182 286 134 Q268 78 212 86Z", "#4a372d") + p("M214 88 Q252 92 266 130 Q276 160 276 194 Q258 144 222 112Z", "#dfe3e6", INK, 1.6) + p("M228 98 Q256 116 266 158 M212 96 Q206 120 190 142", "none", "#aab3ba", 2) + p("M196 94 Q150 98 130 148 M200 110 Q168 138 134 170 M120 200 Q116 176 122 152 M186 88 Q142 88 122 132", "none", "#8d6d5c", 3.2) + p("M178 160 Q196 146 206 122 M246 168 Q230 152 220 128", "none", "#2a1d19", 2.4)
+        + lock([128, 200, 88, 1.72, 7, 1, 1.2, .4], "#4a372d") + lock([276, 196, 78, 1.42, 7, 1, 1.4, 1.6], "#dfe3e6", `stroke="${INK}" stroke-width="1"`) + lock([150, 182, 46, 1.9, 5, 1, 1.5, 2.6], "#5d473b") + c(112, 264, 4.5, "#9fcbe0", `stroke="${INK}" stroke-width="1.8"`) + c(288, 264, 4.5, "#9fcbe0", `stroke="${INK}" stroke-width="1.8"`),
+    },
+    father: {
+      skin: SKIN.warm, bare: 152, face: "broad", iris: ["#1f4256", "#6fb1c8"], brow: "#33241d", bw: 8, w: 182, grad: ["#dba63a", "#8a5c17"], open: .9, nose: 1, neck: 1, openSmile: 1,
+      mouth: (m) => p({ calm: "M185 295 Q200 299 215 294", smile: "M180 291 Q200 306 220 291", hurt: "M186 299 Q200 293 214 299", firm: "M185 296 L215 294" }[m], "none", "#5a2c24", 3.6),
+      behind: () => p("M110 214 Q96 122 158 86 Q236 58 288 106 Q308 148 292 220 Q286 240 270 250 H130 Q114 238 110 214Z", "#231814"),
+      clothes: () => p("M150 344 Q200 392 250 344 L270 392 Q200 450 130 392Z", "#5d6b58", INK, 4) + p("M152 362 Q200 404 248 362 M146 378 Q200 424 254 378", "none", "#3e4a3b", 4) + p("M150 350 L112 386 L150 436 L186 408 M250 350 L288 386 L250 436 L214 408", "#c08d2c", INK, 4) + p("M200 414 V520", "none", INK, 4) + p("M207 424 V520", "none", "#5f3f10", 3, 'stroke-dasharray="8 5"')
+        + p("M250 466 h64 v54 h-64z M250 482 h64", "#b5832a", INK, 3) + p("M254 478 h56", "none", "#f1cf7d", 2, 'stroke-dasharray="5 4"') + p("M52 452 Q70 440 84 452 M44 486 Q66 470 90 484 M330 446 Q344 440 356 452", "none", "#6d4710", 3.4, 'opacity=".7"')
+        // the patch on his left shoulder: it is on the right of the picture
+        + p("M296 404 L338 414 L334 452 L288 442Z", "#6f86a0", INK, 3.4) + p("M301 411 L331 418 L328 445 L294 437Z", "none", "#f2ede4", 2.6, 'stroke-dasharray="6 5"') + p("M304 426 l22 5 M312 417 l-4 20", "none", "#4d6076", 2),
+      front: () => [0, 1, 2, 3].map(i => p(`M${72 + i * 11} ${400 - i * 3} Q${138 + i * 12} ${476 - i * 6} ${228 + i * 10} 524`, "none", INK, 13) + p(`M${72 + i * 11} ${400 - i * 3} Q${138 + i * 12} ${476 - i * 6} ${228 + i * 10} 524`, "none", "#c9a468", 9) + p(`M${72 + i * 11} ${400 - i * 3} Q${138 + i * 12} ${476 - i * 6} ${228 + i * 10} 524`, "none", "#8a6a38", 8, 'stroke-dasharray="2 8" style="stroke-linecap:butt"')).join("") + p("M122 448 Q146 432 166 440 L176 470 Q150 484 130 478Z", "#b08a50", INK, 3) + p("M128 458 Q150 446 170 452 M131 468 Q152 458 173 463", "none", "#77582a", 2.6),
+      marks: s => p("M128 238 l-9 -5 M128 245 l-9 2 M272 238 l9 -5 M272 245 l9 2 M172 182 Q200 176 228 182 M180 170 Q200 166 220 170", "none", s[3], 2.2, 'opacity=".8"') + p("M146 254 Q162 262 176 254 M224 254 Q238 262 254 254", "none", s[3], 2, 'opacity=".6"'),
+      beard: (m) => { const low = m === "smile" ? 2 : 0; return f(`M113 238 C114 286 124 296 138 310 Q170 341 200 341 Q230 341 262 310 C276 296 286 286 287 238 Q280 262 262 276 Q240 ${282 + low} 224 280 Q210 274 200 278 Q190 274 176 280 Q160 ${282 + low} 138 276 Q120 262 113 238Z M180 290 Q200 ${284} 220 290 Q224 304 214 308 Q200 312 186 308 Q176 304 180 290Z`, "#3b2a22", 'fill-rule="evenodd" opacity=".93"') + p("M124 262 l5 12 M134 276 l6 12 M148 286 l6 13 M164 292 l4 15 M182 314 l2 13 M200 316 v14 M218 314 l-2 13 M236 292 l-4 15 M252 286 l-6 13 M266 276 l-6 12 M276 262 l-5 12 M184 280 l3 5 M216 280 l-3 5", "none", "#76594a", 2.2) + p("M134 296 q3 8 8 12 M262 298 q-3 6 -8 10", "none", "#b9a596", 2); },
+      hair: () => p("M112 210 Q96 124 156 88 Q226 56 282 98 Q306 128 290 208 Q284 192 278 172 Q266 150 244 142 L232 156 L222 138 L206 154 L196 136 L180 154 L170 138 L152 154 Q126 160 122 178 Q118 196 112 210Z", "#4a3529") + p("M150 92 Q146 74 162 64 Q162 78 176 84Z M214 74 Q226 54 248 56 Q236 66 240 80Z M262 88 Q280 78 292 86 Q280 92 280 104Z", "#4a3529", INK, 3) + p("M126 150 Q136 112 172 96 M152 142 Q158 120 182 108 M204 142 Q206 120 198 98 M236 134 Q242 116 230 98 M268 142 Q268 120 254 106", "none", "#8d6d59", 3.6) + p("M116 206 Q114 188 120 172 M286 204 Q286 186 280 172", "none", "#a9998c", 2.6)
+        + lock([176, 140, 30, 1.9, 10, 1, 1, .6], "#4a3529", `stroke="${INK}" stroke-width="1.5"`) + lock([222, 136, 28, 1.3, 10, 1, 1.2, 1.8], "#4a3529", `stroke="${INK}" stroke-width="1.5"`),
     },
     yuna: {
       skin: SKIN.warm, face: "soft", iris: ["#2a2430", "#8a6a4c"], lash: 1, brow: "#14151c", bw: 5.5, w: 164, grad: ["#f3c433", "#b8801c"], open: .96,
@@ -206,22 +222,24 @@ const castArt = (() => {
   const teeth = m => ({ calm: p("M178 288 Q200 295 222 288 Q216 303 200 304 Q184 303 178 288Z", "#fff", "#6b342c", 2.6), smile: p("M170 283 Q200 292 230 283 Q224 311 200 312 Q176 311 170 283Z", "#fff", "#6b342c", 2.8) + p("M174 297 Q200 304 226 297", "none", "#c9d2da", 1.6) })[m];
 
   return function castArt(id, mood = "calm") {
-    const o = WHO[id];
+    const o = WHO[id] && { ...WHO[id], wet: mood === "tears" };
     if (!o) return "";
-    const m = BROW[mood] ? mood : "calm", s = o.skin, u = `c_${id}_${m}_`, g = k => `url(#${u}${k})`, face = FACE[o.face];
-    const brows = (o.brows && o.brows[m]) || BROW[m], mouth = typeof o.mouth === "function" ? o.mouth(m, s) : o.mouth === "none" ? "" : (o.mouth === "teeth" && teeth(m)) || (o.lips
-      ? p(LIPS[m], o.lips, s[3], 1.6) + p(MOUTH[m], "none", "#4a1a1c", 2) + p("M194 298 q6 3 11 0", "none", "#fff", 2, 'opacity=".45"')
+    const m = BROW[mood] ? mood : mood === "tears" ? "hurt" : "calm", s = o.skin, u = `c_${id}_${mood}_`, g = k => `url(#${u}${k})`, face = FACE[o.face], wide = o.face === "broad" ? 8 : 0;
+    const brows = (o.brows && o.brows[m]) || BROW[m], soft = o.wet ? "M185 294 Q199 301 214 293" : 0, mouth = soft && !o.lips ? p(soft, "none", "#6b342c", 3.4) : typeof o.mouth === "function" ? o.mouth(m, s) : o.mouth === "none" ? "" : (o.mouth === "teeth" && teeth(m)) || (o.lips
+      ? p(LIPS[soft ? "smile" : m], o.lips, s[3], 1.6) + p(soft || MOUTH[m], "none", "#4a1a1c", 2) + p("M194 298 q6 3 11 0", "none", "#fff", 2, 'opacity=".45"')
       : p(MOUTH[m], "none", "#6b342c", 3.4) + p("M194 305 h12", "none", s[1], 2.2));
-    const nose = [p("M201 246 L194 265 L202 268", "none", s[3], 2.4), p("M204 234 L192 264 Q198 271 208 267", "none", s[3], 2.8), p("M206 224 Q200 240 189 260 Q190 270 202 271 Q210 271 213 264", "none", s[3], 3)][o.nose || 0];
-    const bags = o.bags ? p("M146 252 Q162 260 178 252 M222 252 Q238 260 254 252", "none", s[3], 2.2, 'opacity=".75"') : "";
-    return `<svg viewBox="0 0 400 520" role="img" aria-label="${CAST[id].name}, ${m}"><defs><linearGradient id="${u}j" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${o.grad[0]}"/><stop offset="1" stop-color="${o.grad[1]}"/></linearGradient><clipPath id="${u}f">${f(face, "#fff")}</clipPath>${o.defs ? o.defs(u) : ""}${o.defs2 ? o.defs2(u) : ""}</defs>
-      ${o.behind(g)}${body(o.w, g("j"))}
-      ${f(o.neck ? "M146 300 H254 V376 Q200 404 146 376Z" : "M166 300 H234 V376 Q200 398 166 376Z", s[0])}${f("M166 318 Q200 352 234 312 V336 Q200 362 166 340Z", s[1])}
-      ${o.clothes(g)}
-      ${p(o.face === "broad" ? "M113 222 Q98 214 101 238 Q105 264 122 262Z M287 222 Q302 214 299 238 Q295 264 278 262Z" : "M121 222 Q106 214 109 238 Q113 264 130 262Z M279 222 Q294 214 291 238 Q287 264 270 262Z", s[0], INK, 2.5)}
-      ${p(face, s[0], INK, 3)}<g clip-path="url(#${u}f)">${f("M290 170 C284 250 272 286 240 312 Q216 333 196 342 H300Z M246 110 Q264 200 250 264 Q238 308 198 336 L290 340 V110Z", s[1], 'opacity=".5"')}${f(o.bare ? `M110 120 H290 V200 Q262 ${o.bare + 8} 200 ${o.bare} Q138 ${o.bare + 8} 110 200Z` : "M110 120 H290 V196 Q236 188 222 202 Q196 188 176 202 Q156 190 110 200Z", s[2], 'opacity=".42"')}</g>
-      ${p("M143 262 l9 -5 M150 266 l9 -5 M243 262 l9 -5 M250 266 l9 -5", "none", s[4], 2.4, `opacity="${m === "firm" ? .35 : .7}"`)}
-      ${o.marks ? o.marks(s, m) : ""}${bags}${nose}${mouth}${eye(162, -1, o, m, u)}${eye(238, 1, o, m, u)}
-      ${o.beard ? o.beard(m) : ""}${o.hair(g)}${p(brows.join(" "), "none", o.brow, o.bw)}${o.top ? o.top(g, m) : ""}</svg>`;
+    const nose = [p("M201 246 L194 265 L202 268", "none", s[3], 2.4), p("M204 234 L192 264 Q198 271 208 267", "none", s[3], 2.8), p("M206 224 Q200 240 189 260 Q190 270 202 271 Q210 271 213 264", "none", s[3], 3)][o.nose || 0] + p("M197 238 L192 254", "none", "#fff", 3, 'opacity=".34"');
+    const bags = o.bags ? p("M146 252 Q162 260 178 252 M222 252 Q238 260 254 252", "none", s[3], 2.2, 'opacity=".75"') : "", edge = 200 - o.w;
+    return `<svg class="alive" data-who="${id}" data-mood="${mood}" viewBox="0 0 400 520" role="img" aria-label="${CAST[id].name}, ${mood}"><defs><linearGradient id="${u}j" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${o.grad[0]}"/><stop offset="1" stop-color="${o.grad[1]}"/></linearGradient>
+      <radialGradient id="${u}fs" cx=".36" cy=".4" r=".78"><stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="${s[2]}" stop-opacity=".5"/></radialGradient><radialGradient id="${u}fb"><stop offset="0" stop-color="${s[4]}" stop-opacity="${m === "firm" ? .2 : o.wet ? .6 : .38}"/><stop offset="1" stop-color="${s[4]}" stop-opacity="0"/></radialGradient>
+      <linearGradient id="${u}ew" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c6d0d9"/><stop offset=".5" stop-color="#f6f9fb"/></linearGradient><clipPath id="${u}f">${f(face, "#fff")}</clipPath>${o.defs ? o.defs(u) : ""}${o.defs2 ? o.defs2(u) : ""}</defs>
+      <g class="lv-back">${o.behind(g)}</g><g class="lv-body">${body(o.w, g("j"))}${f(`M${200 + o.w * .58} 396 Q${194 + o.w} 420 ${198 + o.w} 520 H${128 + o.w} Q${150 + o.w} 450 262 396Z`, "#060a10", 'opacity=".34"')}${p(`M${edge + 4} 514 Q${edge + 9} 420 ${202 - o.w * .58} 397 L156 372`, "none", "var(--rim,#cfe3f2)", 4, 'opacity=".5"')}</g>
+      ${f(o.neck ? "M146 300 H254 V376 Q200 404 146 376Z" : "M166 300 H234 V376 Q200 398 166 376Z", s[0])}${f("M166 314 Q200 350 234 308 V342 Q200 368 166 346Z", s[2], 'opacity=".75"')}
+      <g class="lv-body">${o.clothes(g, m)}</g>
+      <g class="lv-head">${p(wide ? "M113 222 Q98 214 101 238 Q105 264 122 262Z M287 222 Q302 214 299 238 Q295 264 278 262Z" : "M121 222 Q106 214 109 238 Q113 264 130 262Z M279 222 Q294 214 291 238 Q287 264 270 262Z", s[0], INK, 2.5)}
+      ${p(face, s[0], INK, 3)}<g clip-path="url(#${u}f)"><path d="${face}" fill="${g("fs")}"/>${f("M290 170 C284 250 272 286 240 312 Q216 333 196 342 H300Z M246 110 Q264 200 250 264 Q238 308 198 336 L290 340 V110Z", s[1], 'opacity=".46"')}${p(`M${276 + wide} 200 Q${276 + wide} 262 238 308`, "none", "#b9d6e8", 3.5, 'opacity=".28"')}${p(`M${125 - wide} 198 Q${125 - wide} 258 162 308`, "none", "var(--rim,#fff3e2)", 4, 'opacity=".3"')}${f(o.bare ? `M110 120 H290 V200 Q262 ${o.bare + 8} 200 ${o.bare} Q138 ${o.bare + 8} 110 200Z` : "M110 120 H290 V196 Q236 188 222 202 Q196 188 176 202 Q156 190 110 200Z", s[2], 'opacity=".42"')}<ellipse cx="148" cy="266" rx="24" ry="15" fill="${g("fb")}"/><ellipse cx="252" cy="266" rx="24" ry="15" fill="${g("fb")}"/></g>
+      <g class="lv-face">${p("M143 262 l9 -5 M150 266 l9 -5 M243 262 l9 -5 M250 266 l9 -5", "none", s[4], 2.4, `opacity="${m === "firm" ? .35 : .6}"`)}
+      ${o.marks ? o.marks(s, m) : ""}${bags}${nose}${o.mouth === "none" ? "" : `<ellipse class="lv-open" cx="200" cy="296" rx="9" ry="0" fill="#54201f" style="opacity:0"/>`}<g class="lv-mouth">${mouth}</g>${eye(162, -1, o, m, u)}${eye(238, 1, o, m, u)}
+      ${o.beard ? o.beard(m) : ""}${o.wet ? TEAR(146, 256) + TEAR(256, 258, .9) : ""}</g><g class="lv-hair">${o.hair(g)}${p(brows.join(" "), "none", o.brow, o.bw)}${o.top ? o.top(g, m) : ""}</g></g>${o.front ? `<g class="lv-body">${o.front(g, m)}</g>` : ""}</svg>`;
   };
 })();
