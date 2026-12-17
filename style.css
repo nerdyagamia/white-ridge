@@ -28,12 +28,13 @@ pre{font:14.5px/1.6 var(--mono);background:#090d14;border-left:3px solid var(--a
 .camp.done circle{fill:var(--acc);stroke:#fff2d4}.camp.done text{fill:#2a1c03}.camp.now circle{fill:var(--red);stroke:#fff;stroke-width:3}.camp.lock{cursor:default;opacity:.55}.camp.sel circle{stroke:#fff;stroke-width:4}
 .side{background:var(--panel);border-left:1px solid var(--line);padding:30px 28px;overflow:auto;display:flex;flex-direction:column;gap:12px}
 .side h2{margin:0;font-size:31px;line-height:1.1;letter-spacing:-.02em}.side .alt{color:var(--acc);font-weight:600}.side p{margin:0;color:var(--dim)}.side dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:6px 0}.side dt{color:var(--dim)}.side dd{margin:0;font-weight:600}
-.side .foe{height:210px;-webkit-mask:linear-gradient(#000 72%,transparent);mask:linear-gradient(#000 72%,transparent);text-align:center}.side .foe svg{height:100%}.side .foot{margin-top:auto;padding-top:14px}
+.side .foe{height:210px;-webkit-mask:linear-gradient(#000 72%,transparent);mask:linear-gradient(#000 72%,transparent);text-align:center}.side .foe svg{height:100%}.side .foot{display:block;margin-top:auto;padding-top:14px}
 .pack{display:flex;flex-wrap:wrap;gap:6px}.pack span{font-size:14px;border:1px solid var(--line);border-radius:4px;padding:2px 9px}
 
 /* story */
 .scene{height:100%;padding-top:58px;position:relative;overflow:hidden}
-.actor{position:absolute;bottom:var(--ab,0px);height:var(--ah,60vh);transition:opacity .35s,filter .35s,transform .35s,height .35s,bottom .35s;-webkit-mask:linear-gradient(#000 80%,transparent);mask:linear-gradient(#000 80%,transparent)}.actor svg{height:100%;display:block}
+.actor{position:absolute;bottom:var(--ab,0px);height:var(--ah,60vh);transition:opacity .35s,filter .35s,transform .35s,height .35s,bottom .35s}
+.actor.l,.actor.r>div{-webkit-mask:linear-gradient(#000 80%,transparent);mask:linear-gradient(#000 80%,transparent)}.actor svg{height:100%;display:block}
 .actor.l{left:max(2vw,calc(50% - 620px))}.actor.r{right:max(2vw,calc(50% - 620px))}.actor.off{filter:brightness(.42);transform:translateY(10px)}
 .shade{filter:grayscale(.85) brightness(.5) contrast(1.2)}
 .talk{position:absolute;left:50%;bottom:30px;transform:translateX(-50%);width:min(940px,94vw);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:24px 30px 22px;min-height:168px}

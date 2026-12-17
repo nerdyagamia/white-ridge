@@ -127,7 +127,7 @@ function map(sel = Math.min(S.done, N - 1)) {
     const L = LEVELS[i], open = i <= S.done, done = i < S.done;
     n.querySelectorAll(".camp").forEach((c, k) => c.classList.toggle("sel", k + base === i));
     const side = $(".side", n); side.style.setProperty("--foe", foeColor(i));
-    side.innerHTML = `<div class="foe">${open && L.host && who(L.host) ? art(L.host, "calm") : foeArt(L.art, foeColor(i))}</div><h2>${L.camp}</h2><div class="alt">${L.alt} m</div><dl><dt>Lesson</dt><dd>${L.topic}</dd><dt>In the way</dt><dd>${open ? L.foe : "Not seen yet"}</dd><dt>You gain</dt><dd>${L.gear}</dd></dl>${open ? "" : `<p>Reach ${LEVELS[S.done].camp} and finish it first.</p>`}<div class="foot"><div class="pack" aria-label="Your pack">${LEVELS.slice(base, Math.max(base, S.done)).slice(0, PEAK).map((x) => `<span>${x.gear}</span>`).join("") || "<p>Your pack is empty. That changes at the first camp.</p>"}</div>${DARK ? team() : ""}</div>`;
+    side.innerHTML = `<div class="foe">${open && L.host && who(L.host) ? art(L.host, L.hostMood || "calm") : foeArt(L.art, foeColor(i))}</div><h2>${L.camp}</h2><div class="alt">${L.alt} m</div><dl><dt>Lesson</dt><dd>${L.topic}</dd><dt>In the way</dt><dd>${open ? L.foe : "Not seen yet"}</dd><dt>You gain</dt><dd>${L.gear}</dd></dl>${open ? "" : `<p>Reach ${LEVELS[S.done].camp} and finish it first.</p>`}<div class="foot"><div class="pack" aria-label="Your pack">${LEVELS.slice(base, Math.max(base, S.done)).slice(0, PEAK).map((x) => `<span>${x.gear}</span>`).join("") || "<p>Your pack is empty. That changes at the first camp.</p>"}</div>${DARK ? team() : ""}</div>`;
     if (open) {
       const mid = S.at && S.at.i === i, b = el(`<button class="btn">${mid ? "Continue" : done ? "Climb it again" : "Set out"}</button>`);
       b.onclick = () => go(i, mid ? S.at.stage : "story"); side.insertBefore(b, $(".foot", side));
@@ -184,7 +184,7 @@ function talkScene(lines, after) {
 }
 function story() {
   talkScene(lv().story, (box, look, person) => {
-    const c = lv().choice; if (lv().host) person(lv().host, "calm"); look("", "calm");
+    const c = lv().choice; if (lv().host) person(lv().host, lv().hostMood || "calm"); look("", "calm");
     box.innerHTML = `<p>${c.q}</p><div class="opts"></div><div class="say"></div>`;
     const opts = $(".opts", box), say = $(".say", box);
     shuffle(c.opts).forEach(([t, good, reply]) => {
@@ -251,7 +251,7 @@ function climb() {
 /* Face-off: every right answer loosens the struggle's grip */
 function face() {
   const L = lv(); let queue = shuffle(L.quiz), left = L.quiz.length;
-  const n = el(`<div class="duel" style="--foe:${foeColor(level)}"><div class="grip">${L.foe}<i><b style="width:100%"></b></i></div><div class="actor l">${hero("calm")}</div><div class="actor r"><div class="ghostly ${L.host ? "behind" : ""}">${foeArt(L.art, foeColor(level))}</div><div class="human">${L.host ? art(L.host, "firm") : ""}</div></div><div class="box" aria-live="polite"></div></div>`), box = $(".box", n);
+  const n = el(`<div class="duel" style="--foe:${foeColor(level)}"><div class="grip">${L.foe}<i><b style="width:100%"></b></i></div><div class="actor l">${hero("calm")}</div><div class="actor r"><div class="ghostly ${L.host ? "behind" : ""}">${foeArt(L.art, foeColor(level))}</div><div class="human">${L.host ? art(L.host, L.hostMood || "firm") : ""}</div></div><div class="box" aria-live="polite"></div></div>`), box = $(".box", n);
   const mood = (m) => { $(".actor.l", n).innerHTML = hero(m); };
   function ask() {
     const q = queue.shift(); box.innerHTML = `<p>${esc(q[0])}</p><div class="opts"></div><div class="say"></div>`;

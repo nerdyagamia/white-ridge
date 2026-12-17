@@ -183,7 +183,7 @@ LEVELS.push(
   note: "We share one tent. If it falls, it falls on all of us.",
 },
 {
-  id: "paramevents", alt: 5600, camp: "The Quiet Doctor", foe: "Silence", art: "door", host: "ines", topic: "Monitoring parameter changes", gear: "Oxygen Gauge",
+  id: "paramevents", alt: 5600, camp: "The Quiet Doctor", foe: "Silence", art: "door", host: "ines", hostMood: "hurt", topic: "Monitoring parameter changes", gear: "Oxygen Gauge",
   doc: MID + "Monitoring-For-Parameter-Changes-Python.html",
   story: [
     ["me", "", "Sei wakes at three. Ines is sitting in front of the oxygen bottles with a small light, writing down numbers."],
@@ -256,7 +256,7 @@ LEVELS.push(
   note: "If it only counts when someone watches, it was never mine.",
 },
 {
-  id: "events", alt: 6500, camp: "The White Roar", foe: "Panic", art: "storm", host: "hale", topic: "Reacting to events in launch files", gear: "Avalanche Beacon",
+  id: "events", alt: 6500, camp: "The White Roar", foe: "Panic", art: "storm", host: "hale", hostMood: "hurt", topic: "Reacting to events in launch files", gear: "Avalanche Beacon",
   doc: MID + "Launch/Using-Event-Handlers.html",
   story: [
     ["me", "", "No warning. The mountain simply lets go."],
@@ -362,7 +362,7 @@ LEVELS.push(
   note: "Let someone know where I am. Even when I do not want to be found.",
 },
 {
-  id: "tflisten", alt: 7450, camp: "The Voice Below", foe: "Revenge", art: "mirror", host: "lux", topic: "Listening to transforms, and time", gear: "Long Rope", saves: ["lux", "ines"],
+  id: "tflisten", alt: 7450, camp: "The Voice Below", foe: "Revenge", art: "mirror", host: "lux", hostMood: "hurt", topic: "Listening to transforms, and time", gear: "Long Rope", saves: ["lux", "ines"],
   doc: MID + "Tf2/Writing-A-Tf2-Listener-Py.html",
   story: [
     ["me", "", "Noon. Voices come up out of a crack in the ice, very small."],
@@ -398,7 +398,7 @@ LEVELS.push(
   note: "If I only save the ones who deserve it, I am not saving anyone. I am judging.",
 },
 {
-  id: "quat", alt: 7650, camp: "The Turning", foe: "Resentment", art: "weight", host: "hale", topic: "Quaternions and debugging tf2", gear: "Sled", saves: ["hale"],
+  id: "quat", alt: 7650, camp: "The Turning", foe: "Resentment", art: "weight", host: "hale", hostMood: "hurt", topic: "Quaternions and debugging tf2", gear: "Sled", saves: ["hale"],
   doc: MID + "Tf2/Quaternion-Fundamentals.html",
   story: [
     ["me", "", "They find Hale sitting in the snow, quite calm, with four oxygen bottles in his arms. All empty."],
@@ -433,7 +433,7 @@ LEVELS.push(
   note: "I can be angry and still be kind. One does not have to wait for the other.",
 },
 {
-  id: "testing", alt: 7850, camp: "Bram's Rock", foe: "Guilt", art: "lone", host: "bram", topic: "Testing your code", gear: "Old Photograph", saves: ["bram"],
+  id: "testing", alt: 7850, camp: "Bram's Rock", foe: "Guilt", art: "lone", host: "bram", hostMood: "hurt", topic: "Testing your code", gear: "Old Photograph", saves: ["bram"],
   doc: MID + "Testing/Testing-Main.html",
   story: [
     ["me", "", "Bram is kneeling by a black rock. There is a name scratched into it, twenty years old. He is scraping it deeper with his axe."],
@@ -468,7 +468,7 @@ LEVELS.push(
   note: "What I am afraid to check is what I should check first.",
 },
 {
-  id: "urdf2", alt: 8100, camp: "Two Hundred Metres", foe: "Pride", art: "self", host: "voss", topic: "Building a robot model: URDF and Xacro", gear: "The Choice", saves: ["voss"],
+  id: "urdf2", alt: 8100, camp: "Two Hundred Metres", foe: "Pride", art: "self", host: "voss", hostMood: "hurt", topic: "Building a robot model: URDF and Xacro", gear: "The Choice", saves: ["voss"],
   doc: MID + "URDF/Using-Xacro-to-Clean-Up-a-URDF-File.html",
   story: [
     ["me", "", "The summit is right there. Two hundred metres, clear sky, no wind. And in the snow before it lies a very expensive coat."],
@@ -507,7 +507,7 @@ LEVELS.push(
   doc: MID + "URDF/Using-URDF-with-Robot-State-Publisher-py.html",
   story: [
     ["me", "", "Three days later, at the col. Lamps are coming up the glacier. Two blinks. A pause. Two blinks."],
-    ["oda", "smile", "Your left foot still drags, boy. Give me the fat one. I will take him down."],
+    ["oda", "smile", "Your left foot still drags, boy. Give me the heavy one. I will take him down."],
     ["hale", "calm", "She means me."],
     ["lux", "calm", "I sold the camera. Well, I left it. Same thing, better manners."],
     ["yuna", "smile", "The weather holds until noon. Voss's flag is still in his coat. But I do not think you want it."],

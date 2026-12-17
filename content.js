@@ -323,7 +323,7 @@ const LEVELS = [
   note: "Say honestly what I need. The hidden ones are what break me.",
 },
 {
-  id: "pubsub", alt: 5400, camp: "Cut Rope", foe: "Friends Who Left", art: "backs", host: "jun", topic: "Writing a publisher and subscriber", gear: "Radio",
+  id: "pubsub", alt: 5400, camp: "Cut Rope", foe: "Friends Who Left", art: "backs", host: "jun", hostMood: "hurt", topic: "Writing a publisher and subscriber", gear: "Radio",
   doc: LIB + "Writing-A-Simple-Py-Publisher-And-Subscriber.html",
   story: [
     ["me", "", "They promised to meet him at this camp, all of them. There is a cold fire, and one person, with his pack already closed."],
@@ -362,7 +362,7 @@ const LEVELS = [
   note: "Keep publishing what is true. Who listens is up to them.",
 },
 {
-  id: "srvclient", alt: 5950, camp: "The Phone Box", foe: "Family's Disappointment", art: "door", host: "mother", topic: "Writing a service and client", gear: "Letter",
+  id: "srvclient", alt: 5950, camp: "The Phone Box", foe: "Family's Disappointment", art: "door", host: "mother", hostMood: "hurt", topic: "Writing a service and client", gear: "Letter",
   doc: LIB + "Writing-A-Simple-Py-Service-And-Client.html",
   story: [
     ["me", "", "A phone box at almost six thousand metres. It rings. It has been ringing for a year."],
